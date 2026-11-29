@@ -4,31 +4,31 @@
  * borders, one accent, severity colours that carry meaning. Light mode follows the same tokens.
  */
 :root {
-  --void: #0b0d11;
-  --surface: #12151b;
-  --surface-2: #181c24;
-  --surface-3: #1f242e;
-  --border: #252b37;
-  --border-2: #323a49;
+  --void: #070a14;
+  --surface: #0d1222;
+  --surface-2: #121830;
+  --surface-3: #19213d;
+  --border: #1e2644;
+  --border-2: #2c3760;
 
-  --ink: #e9edf5;
-  --ink-2: #b0b9cb;
-  --ink-3: #8691a6;
+  --ink: #eaf0ff;
+  --ink-2: #b4bedb;
+  --ink-3: #8b96b8;
   --line: var(--border);
   --line-2: var(--border-2);
   --glass: var(--surface);
   --glass-2: var(--surface-2);
-  --well: #0e1116;
+  --well: #080b17;
   --hover: rgba(255, 255, 255, 0.045);
 
-  --ion: #3bd4f2;
+  --ion: #38d6f2;
   --accent-text: #7fe3f7;
   --accent-soft: rgba(59, 212, 242, 0.12);
   --sev-critical: #ff4d7a;
   --sev-high: #ff8f40;
   --sev-medium: #f5c542;
   --sev-low: #4ea8ff;
-  --sev-info: #8691a6;
+  --sev-info: #8b96b8;
   --ok: #3ddc97;
 
   --r-shell: 0;
@@ -219,7 +219,7 @@ textarea:focus { border-color: var(--ion); outline: none; box-shadow: 0 0 0 3px 
 .flow-body { gap: 12px; }
 .flow-title { font: 600 15px/1.3 var(--display); letter-spacing: -0.01em; }
 .flow-help { margin: -6px 0 0; font-size: 12.5px; font-weight: 400; color: var(--ink-3); }
-.flow-go { bottom: 0; margin: 16px -32px -56px; padding: 12px 32px; border-radius: 0; background: var(--surface); border: 0; border-top: 1px solid var(--border); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -12px 24px -16px rgba(0, 0, 0, 0.5); gap: 16px; }
+.flow-go { bottom: -56px; margin: 16px -32px 0; padding: 12px 32px; border-radius: 0; background: var(--surface); border: 0; border-top: 1px solid var(--border); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -12px 24px -16px rgba(0, 0, 0, 0.5); gap: 16px; }
 html[data-tone='light'] .flow-go { box-shadow: 0 -10px 20px -16px rgba(20, 30, 60, 0.2); }
 .flow-go .btn-primary { height: 34px; padding: 0 18px; }
 
@@ -307,3 +307,47 @@ html[data-tone='light'] .flow-go { box-shadow: 0 -10px 20px -16px rgba(20, 30, 6
 .log-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .log-bar .tool-search { max-width: 360px; }
 .log-count { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+
+
+/* ------------------------------------------------ Refinement: one accent, no glow, no gradients, no purple or pink.
+   Colour is used only where it means something: the accent for what you can press and where you are,
+   severity colours for findings, green for good. Everything else is neutral. */
+.notice, .notice.info, .notice.bad, .fix, .consent, .ai-note, .start-card, .tl[data-status='running'] { background: var(--surface-2); background-image: none; box-shadow: none; }
+.notice { border: 1px solid var(--border); border-left: 3px solid var(--border-2); }
+.notice.info { border-left-color: var(--ion); }
+.notice.bad { border-left-color: var(--sev-critical); }
+.fix { border-left: 3px solid var(--ok); }
+.consent, .ai-note { border: 1px solid var(--border); }
+.choice[aria-checked='true'], .pick-item[aria-selected='true'], .f-row[aria-selected='true'] { background: var(--accent-soft); background-image: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ion) 45%, transparent); }
+.pick-item[aria-selected='true'] { box-shadow: inset 2px 0 0 var(--ion); }
+.tabs button[aria-selected='true'] { background: var(--surface-3); background-image: none; box-shadow: none; }
+.progress .bar, .bar > i, .upd-bar > span { background: var(--ion); background-image: none; box-shadow: none; }
+.live-pct { background: none; -webkit-text-fill-color: currentColor; color: var(--ion); }
+.live-dot { box-shadow: none; animation: none; background: var(--ion); }
+.glyph { background: var(--surface-3); background-image: none; box-shadow: none; }
+.flow-step + .flow-step::before { background: var(--border-2); }
+.flow-step[data-state='done'] .flow-num { background: var(--ion); background-image: none; color: #04121a; box-shadow: none; }
+.flow-step[data-state='active'] .flow-num { box-shadow: none; border-color: var(--ion); color: var(--ion); }
+.codeview div[data-hit='true'] { background: color-mix(in srgb, var(--c, var(--sev-critical)) 14%, transparent); background-image: none; }
+.upd-hero.has .upd-mark { background: var(--ion); background-image: none; box-shadow: none; color: #04121a; }
+.rail-item[aria-current='page'] .ri { background: none; box-shadow: none; }
+.btn-primary, .btn-primary:hover:not(:disabled) { background: var(--ion); background-image: none; color: #04121a; box-shadow: none; font-weight: 600; }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+html[data-accent]:not([data-accent='ion']) .btn-primary, html[data-tone='light'] .btn-primary { background: var(--ion); background-image: none; box-shadow: none; }
+html[data-tone='light'] .btn-primary { color: #fff; }
+.sev::before, .live, .rail-item .live { box-shadow: none; }
+*:focus-visible { box-shadow: none; outline: 2px solid var(--ion); outline-offset: 2px; }
+.input:focus, select:focus, textarea:focus { box-shadow: none; border-color: var(--ion); }
+.panel, .glass, .btn, .tag, .pill { text-shadow: none; }
+
+/* Icon tiles are neutral. Colour is kept for the one you picked. */
+[style*='--g'] { --g: var(--ink-2) !important; }
+.ci, .glyph, .launch-chip .glyph { color: var(--ink-2) !important; background: var(--surface-3) !important; box-shadow: none !important; }
+.choice[aria-checked='true'] .ci { color: var(--ion) !important; background: color-mix(in srgb, var(--ion) 16%, transparent) !important; }
+
+/* Selected means a clear outline and a faint tint, not a solid block. */
+.choice[aria-checked='true'], .pick-item[aria-selected='true'], .f-row[aria-selected='true'] { background: color-mix(in srgb, var(--ion) 7%, var(--surface)); }
+/* The bar that stays at the bottom of a flow must cover what scrolls under it. */
+.flow-go, .flow-go.glass { background: var(--void); border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+.choice[aria-checked='true'] { background: color-mix(in srgb, var(--ion) 7%, var(--surface)) !important; box-shadow: inset 0 0 0 1px var(--ion) !important; }
+.choice[aria-checked='true'] .radio-dot, .choice[aria-checked='true']::after { box-shadow: none; }
