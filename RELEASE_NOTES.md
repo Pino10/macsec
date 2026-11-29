@@ -1,3 +1,8 @@
+## 1.47.0
+
+- **The look is back to MacSec's deep navy, cleaned up.** Same dark blue feel as before, but with the noise removed: no purple or pink, no glows, no gradient bars, no coloured icon tiles. One accent colour for what you can press and where you are, severity colours only for findings, and a quiet blue-grey for everything else.
+- Selected options are a clear outline with a faint tint instead of a solid block. The Start bar at the bottom of the test pages now sits flush with the bottom of the window and no longer lets text show underneath.
+
 ## 1.46.0
 
 - **One score everywhere.** Assets now shows the same score as the Overview and the results: 0 to 100, higher is better, with the same words (Strong, Guarded, Exposed, At risk). The line under each asset is that score after each test, and "Worst first" puts the lowest score on top. The score ring uses the same bands.
