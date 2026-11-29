@@ -1,3 +1,9 @@
+## 1.48.0
+
+- **The classic look is back.** The deep glass design with the big glowing score core on the Overview, the floating sidebar and the colour you knew. The flat look from 1.44 to 1.47 is gone.
+- **Small refinements on top of it**, without changing its character: even spacing, text that wraps more neatly, aligned numbers, smoother hover and press states, and the Start bar at the bottom of the test pages floats at the window edge instead of mid-page.
+- Kept from the recent releases: the single score on Assets (the same one as the Overview, higher is better, worst first), and the clearer Docker message on Tools.
+
 ## 1.47.0
 
 - **The look is back to MacSec's deep navy, cleaned up.** Same dark blue feel as before, but with the noise removed: no purple or pink, no glows, no gradient bars, no coloured icon tiles. One accent colour for what you can press and where you are, severity colours only for findings, and a quiet blue-grey for everything else.

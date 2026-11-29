@@ -1,0 +1,16 @@
+/*
+ * MacSec 1.48: small refinements on top of the classic look. Nothing here changes its character
+ * (the glass, the glow and the big score core stay). It only evens out spacing and motion.
+ */
+.page-desc, .page-head p { max-width: 62ch; text-wrap: pretty; }
+.row-sub, .hint, .notice { text-wrap: pretty; }
+.kpi b, .score-num, .sev-count, [class*='count'], .rail-item .count, td, .tag { font-variant-numeric: tabular-nums; }
+.btn, .rail-item, .tabs button, .choice, .pick-item, .row, .f-row, .launch-chip, .tag { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.2s ease, transform 0.15s ease; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.page { padding-bottom: 104px; }
+.page-head { margin-bottom: 18px; }
+.section-title, .page h2 { margin-top: 28px; }
+.panel + .panel, .flow-step + .flow-step { margin-top: 16px; }
+.flow-go { bottom: -42px; margin-bottom: 0; }
+.input:focus, select:focus, textarea:focus { border-color: var(--ion); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: 0.01ms !important; } }
