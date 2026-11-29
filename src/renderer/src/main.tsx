@@ -7,7 +7,7 @@ import '@fontsource/poppins/600.css'
 import '@fontsource/poppins/700.css'
 import '@fontsource/ibm-plex-mono/400.css'
 import './macsec.css'
-import './design.css'
+import './polish.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(
