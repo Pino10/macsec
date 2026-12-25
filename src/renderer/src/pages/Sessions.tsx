@@ -552,7 +552,7 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
                 </button>
               ))}
             </div>
-            {current && <Detail f={current} id={id} canOpen={hasCode} canFix={hasCode} from={s.title} onChange={setDetail} />}
+            {current && <Detail key={current.id} f={current} id={id} canOpen={hasCode} canFix={hasCode} from={s.title} onChange={setDetail} />}
           </div>
         ))}
     </>
@@ -584,6 +584,21 @@ function Detail({ f, id, canOpen, canFix, from, onChange }: { f: Finding; id: st
   const [patch, setPatch] = useState<PatchRecord | null>(null)
   const [phrase, setPhrase] = useState('')
   const [patching, setPatching] = useState(false)
+  // A fix prepared earlier, or while another finding was open, is still there when you come back.
+  useEffect(() => {
+    if (!canFix) return
+    let here = true
+    void api
+      .invoke('patches:list', id)
+      .then((l) => {
+        const mine = l.find((p) => p.findingId === f.id)
+        if (here && mine) setPatch((now) => now ?? mine)
+      })
+      .catch(() => undefined)
+    return () => {
+      here = false
+    }
+  }, [api, id, f.id, canFix])
   const triage = async (t: Finding['triage'] | null, remember?: 'site' | 'everywhere'): Promise<void> => {
     const d = await act('triage', () => api.invoke('findings:triage', id, f.id, t ?? null, remember))
     if (d) onChange(d)
@@ -655,7 +670,7 @@ function Detail({ f, id, canOpen, canFix, from, onChange }: { f: Finding; id: st
             <div style={{ display: 'grid', gap: 10 }}>
               <div className="hint">
                 <strong style={{ color: 'var(--ink)' }}>{patch.id}</strong> in a scratch copy, never in your project.
-                {patch.tests.ran ? ` Tests: ${patch.tests.passed ? 'passed' : 'failed'} (${patch.tests.command}).` : ' No test command found, so this cannot be applied.'}
+                {!patch.diff ? '' : patch.tests.ran ? ` Tests: ${patch.tests.passed ? 'passed' : 'failed'} (${patch.tests.command}).` : ' No test command found, so this cannot be applied.'}
               </div>
               {patch.error && <div className="hint" style={{ color: 'var(--warn)' }}>{patch.error}</div>}
               {patch.proof && (
@@ -669,7 +684,9 @@ function Detail({ f, id, canOpen, canFix, from, onChange }: { f: Finding; id: st
               )}
               {!!patch.diff && <pre className="patch-diff">{patch.diff.slice(0, 20000)}</pre>}
               {patch.tests.output && <details><summary className="hint">Test output</summary><pre className="patch-diff">{patch.tests.output.slice(-4000)}</pre></details>}
-              {!patch.applied ? (
+              {!patch.diff ? (
+                <div><button className="btn btn-sm" onClick={async () => { await api.invoke('patches:discard', patch.id); setPatch(null) }}>Close</button></div>
+              ) : !patch.applied ? (
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                   <input className="input mono" style={{ width: 260, height: 32 }} placeholder={`Type APPLY ${patch.id}`} value={phrase} onChange={(e) => setPhrase(e.target.value)} aria-label="Confirmation phrase" />
                   <button

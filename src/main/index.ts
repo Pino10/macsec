@@ -146,8 +146,14 @@ function createWindow(): void {
       }
     })
   }
-  mainWindow.once('ready-to-show', () => mainWindow?.show())
+  const win = mainWindow
+  mainWindow.once('ready-to-show', () => win.show())
+  // After an update macOS can hold back the first paint, and then ready-to-show never comes: show it anyway.
+  const late = setTimeout(() => {
+    if (!win.isDestroyed() && !win.isVisible()) win.show()
+  }, 5000)
   mainWindow.on('closed', () => {
+    clearTimeout(late)
     mainWindow = null
   })
   if (RENDERER_URL) void mainWindow.loadURL(RENDERER_URL)
@@ -1515,13 +1521,20 @@ process.on('unhandledRejection', (e) => {
   }
 })
 
+/** Brings the window up, also when it exists but was never shown. */
+function showMainWindow(): void {
+  if (!mainWindow) createWindow()
+  else {
+    if (mainWindow.isMinimized()) mainWindow.restore()
+    mainWindow.show()
+    mainWindow.focus()
+  }
+}
+
 app.setName('MacSec')
 if (!app.requestSingleInstanceLock()) app.quit()
 app.on('second-instance', () => {
-  if (mainWindow) {
-    if (mainWindow.isMinimized()) mainWindow.restore()
-    mainWindow.focus()
-  }
+  if (mainWindow) showMainWindow()
 })
 
 app.whenReady().then(async () => {
@@ -1558,9 +1571,7 @@ app.whenReady().then(async () => {
   setTimeout(appUpdate, 8000)
   setInterval(appUpdate, 6 * 3600_000)
   setTimeout(() => void checkUpdatesDaily().then((names) => names.length && send('tools:updates', names)).catch(() => undefined), 6000)
-  app.on('activate', () => {
-    if (!mainWindow) createWindow()
-  })
+  app.on('activate', showMainWindow)
   try {
     const show = (sessionId?: string): void => {
       if (!mainWindow) createWindow()
