@@ -54,7 +54,7 @@ import { captureStatus, sessionFromHar, startCapture, stopCapture, stopCaptureQu
 import { createAvd, liveSetup, realExec, startAvd, validAvd, validSerial } from './mobilelive'
 import { reconData, startRecon } from './reconscan'
 import { markChecklistItem, readChecklist, readRequest, saveFindings, saveRequest, stripSecrets, triageBulk, triageFinding } from './sessions'
-import { checkForUpdate, installUpdate, releaseNotes, updateStatus } from './updater'
+import { checkForUpdate, installUpdate, releaseNotes, updateStatus, currentBundle, mayReopen, reopenAfterQuit } from './updater'
 import { catalog as msfCatalog, RUN_MODULES } from './msf'
 import { installForClaude, installedForClaude, removeFromClaude } from './seckit/skills'
 import { azureLogin, cloudStatus, isLocalHost } from './infraaudit'
@@ -148,7 +148,26 @@ function createWindow(): void {
   }
   const win = mainWindow
   mainWindow.webContents.on('did-fail-load', (_e, code, why) => log('warn', `The window did not load: ${why} (${code})`))
-  mainWindow.webContents.on('render-process-gone', (_e, d) => log('warn', `The window stopped: ${d.reason} (${d.exitCode})`))
+  mainWindow.webContents.on('render-process-gone', (_e, d) => {
+    log('warn', `The window stopped: ${d.reason} (${d.exitCode})`)
+    const mark = join(dirs.config(), 'reopened')
+    let last = 0
+    try {
+      last = Number(readFileSync(mark, 'utf8')) || 0
+    } catch {
+      // Never reopened before.
+    }
+    const bundle = currentBundle()
+    if (!mayReopen({ sinceStartMs: process.uptime() * 1000, reason: d.reason, bundle, last, now: Date.now() })) return
+    try {
+      writeFileSync(mark, String(Date.now()), { mode: 0o600 })
+    } catch {
+      return // Without the mark this could repeat for ever.
+    }
+    log('info', 'Opening MacSec again, because its window did not start')
+    reopenAfterQuit(bundle)
+    app.quit()
+  })
   mainWindow.once('ready-to-show', () => win.show())
   // After an update macOS can hold back the first paint, and then ready-to-show never comes: show it anyway.
   const late = setTimeout(() => {

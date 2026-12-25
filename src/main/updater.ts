@@ -49,17 +49,25 @@ export function pickUpdate(releases: Release[], current: string, arch = dmgArch(
 }
 
 /**
- * Opens the new app the way the Dock does, once this one has closed. Electron's own relaunch starts it
- * from the bundle that was just replaced, and on a real Mac the new window then stayed empty.
+ * Opens the new app the way the Dock does, once this one has closed. After Electron's own relaunch the
+ * new window's process was killed within a second on a real Mac, every time; opened normally, never.
  * The process id and the path are arguments, never part of the script.
  */
 export const REOPEN = 'i=0; while kill -0 "$1" 2>/dev/null && [ $i -lt 150 ]; do sleep 0.2; i=$((i+1)); done; exec /usr/bin/open "$2"'
-function reopenAfterQuit(bundle: string): void {
+export function reopenAfterQuit(bundle: string): void {
   spawn('/bin/sh', ['-c', REOPEN, 'macsec-reopen', String(process.pid), bundle], { detached: true, stdio: 'ignore', cwd: '/' }).unref()
 }
 
 function run(cmd: string, args: string[]): Promise<string> {
   return new Promise((res, rej) => execFile(cmd, args, { maxBuffer: 8 * 1024 * 1024 }, (err, out, errOut) => (err ? rej(new Error(String(errOut).trim() || err.message)) : res(String(out)))))
+}
+
+/**
+ * May MacSec reopen itself because its window died? Only while starting, only in a real app, and only
+ * once in ten minutes, so a window that always dies can never become a loop.
+ */
+export function mayReopen(o: { sinceStartMs: number; reason: string; bundle: string; last: number; now: number }): boolean {
+  return o.sinceStartMs < 20_000 && o.reason !== 'clean-exit' && o.bundle.endsWith('.app') && o.now - o.last > 10 * 60_000
 }
 
 let pending: { info: UpdateInfo; dmg: string; sums: string; sig: string } | null = null
@@ -119,7 +127,7 @@ export async function checkForUpdate(): Promise<UpdateInfo | null> {
 }
 
 /** The .app bundle this process runs from. */
-const currentBundle = (): string => resolve(dirname(app.getPath('exe')), '..', '..')
+export const currentBundle = (): string => resolve(dirname(app.getPath('exe')), '..', '..')
 
 export async function installUpdate(update: (pct: number | null, label?: string) => void): Promise<void> {
   if (!pending) await checkForUpdate()

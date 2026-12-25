@@ -1,3 +1,8 @@
+## 1.49.3: safety net after updates
+
+- **If the window does not start, MacSec opens itself again, once.** On a real Mac the window was stopped within a second after an update. Opened normally it always works, so that is what MacSec now does by itself.
+- **An unfinished review no longer hides a complete one.** The Overview keeps counting the last review the AI finished, until a newer one finishes too.
+
 ## 1.49.2: a clean restart after updates
 
 - **MacSec opens properly after an update.** The new version used to come back with an empty window until you quit and opened it again. This helps from the next update on: if the window is empty after this one, quit MacSec and open it once more.
