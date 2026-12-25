@@ -77,3 +77,26 @@ describe('the fifteen second opinions', () => {
     expect(ids).toEqual(['1', '3', '4'])
   })
 })
+
+describe('the safety net', () => {
+  it('reopens only at the start, only once in ten minutes, only as a real app', async () => {
+    const { mayReopen } = await import('../src/main/updater')
+    const ok = { sinceStartMs: 1000, reason: 'killed', bundle: '/Applications/MacSec.app', last: 0, now: 1e12 }
+    expect(mayReopen(ok)).toBe(true)
+    expect(mayReopen({ ...ok, last: 1e12 - 60_000 })).toBe(false)
+    expect(mayReopen({ ...ok, sinceStartMs: 60_000 })).toBe(false)
+    expect(mayReopen({ ...ok, reason: 'clean-exit' })).toBe(false)
+    expect(mayReopen({ ...ok, bundle: '/x/node_modules/electron/dist' })).toBe(false)
+  })
+})
+
+describe('the Overview', () => {
+  it('keeps the last review the AI finished', async () => {
+    const { latestPerTarget } = await import('../src/shared/latest')
+    const s = (id: string, ai: string): never => ({ id, kind: 'code-review', target: '/p', status: 'done', steps: [{ id: 'ai', label: '', status: ai }] }) as never
+    const ids = (l: never[]): string[] => latestPerTarget(l).map((x: { id: string }) => x.id)
+    expect(ids([s('new', 'failed'), s('old', 'done'), s('older', 'done')])).toEqual(['old'])
+    expect(ids([s('new', 'done'), s('old', 'failed')])).toEqual(['new'])
+    expect(ids([s('new', 'failed'), s('old', 'failed')])).toEqual(['new'])
+  })
+})
