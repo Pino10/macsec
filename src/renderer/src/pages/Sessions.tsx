@@ -329,6 +329,15 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
         </div>
       )}
 
+      {!running && s.steps.some((x) => x.id === 'ai' && x.status === 'failed') && (
+        <div className="notice bad">
+          <XCircle size={17} style={{ color: 'var(--bad)', flexShrink: 0 }} />
+          <span>
+            <strong>The AI review did not finish, so these are raw scanner results.</strong> Expect false alarms, and problems only a reviewer would see are missing. {s.steps.find((x) => x.id === 'ai')?.detail} Press Test again to retry.
+          </span>
+        </div>
+      )}
+
       <div className="kpis glass">
         <div className="kpi">
           <b>{running ? s.steps.filter((x) => x.status === 'done' || x.status === 'failed').length + '/' + s.steps.length : total}</b>

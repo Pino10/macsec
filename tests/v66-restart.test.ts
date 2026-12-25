@@ -22,3 +22,58 @@ describe('restarting after an update', () => {
     expect(readFileSync('src/main/updater.ts', 'utf8')).not.toContain('app.relaunch()')
   })
 })
+
+describe('a review that stops without a report', () => {
+  const REPORT = '## Executive summary\\nFine.\\n```json\\n{"findings":[{"severity":"high","title":"Open door","file":"a.php","line":1}],"verdicts":[]}\\n```\\n'
+  const run = async (body: string): Promise<{ res?: { findings: unknown[] }; err?: string; calls: string[] }> => {
+    const d = mkdtempSync(join(tmpdir(), 'v66c-'))
+    writeFileSync(join(d, 'claude'), `#!/bin/bash\necho "$*" | tr '\\n' ' ' >> ${d}/calls; echo >> ${d}/calls\n${body}\n`)
+    chmodSync(join(d, 'claude'), 0o755)
+    vi.resetModules()
+    vi.doMock('../src/main/agents', async (o) => ({ ...(await o<object>()), findCli: () => join(d, 'claude'), agentEnv: () => process.env }))
+    const { reviewWithClaude } = await import('../src/main/aireview')
+    let res, err
+    try {
+      res = await reviewWithClaude(d, 'PROMPT', 'quick', () => undefined, () => undefined, { id: 'sess-1', name: 'n' }, undefined, [])
+    } catch (e) {
+      err = (e as Error).message
+    }
+    return { res, err, calls: readFileSync(join(d, 'calls'), 'utf8').trim().split('\n') }
+  }
+  it('asks the same conversation to finish, read-only, once', async () => {
+    const r = await run(`case "$*" in *--resume*) printf '${REPORT}';; esac`)
+    expect(r.err).toBeUndefined()
+    expect(r.res!.findings).toHaveLength(1)
+    expect(r.calls).toHaveLength(2)
+    expect(r.calls[1]).toContain('--resume sess-1')
+    expect(r.calls[1]).toContain('--permission-mode plan --strict-mcp-config')
+    expect(r.calls[1]).toContain('--allowedTools Read,Grep,Glob,Skill')
+    expect(r.calls[1]).not.toContain('--session-id')
+  })
+  it('does not ask again after a full report, when out of limit, signed out or stopped', async () => {
+    expect((await run(`printf '${REPORT}'`)).calls).toHaveLength(1)
+    const limit = await run('echo "You have hit your usage limit, resets 5pm"; exit 1')
+    expect(limit.calls).toHaveLength(1)
+    expect(limit.err).toMatch(/limit is used up.*resets 5pm/)
+    const out = await run('echo "Please run /login" ; exit 1')
+    expect(out.calls).toHaveLength(1)
+    expect(out.err).toMatch(/not signed in/)
+    const killed = await run('kill -TERM $$')
+    expect(killed.calls).toHaveLength(1)
+    expect(killed.err).toMatch(/was stopped/)
+  })
+  it('says so when the second try is silent too', async () => {
+    const r = await run('true')
+    expect(r.calls).toHaveLength(2)
+    expect(r.err).toMatch(/twice/)
+  })
+})
+
+describe('the fifteen second opinions', () => {
+  it('skip old copies of the same line, not different lines', async () => {
+    const { toDisprove } = await import('../src/main/secondopinion')
+    const f = (id: string, file: string, line: string, title = 'XSS'): never => ({ id, tool: 'Bearer', category: 'code', severity: 'high', title, file, line: 2, context: { start: 1, at: 2, lines: ['a', line, 'b'] } }) as never
+    const ids = toDisprove([f('1', 'site.js', 'x.innerHTML = a'), f('2', 'versions/v1/site.js', '  x.innerHTML = a'), f('3', 'versions/v2/site.js', 'x.innerHTML = b'), f('4', 'other.js', 'x.innerHTML = a')]).map((x) => x.id)
+    expect(ids).toEqual(['1', '3', '4'])
+  })
+})
