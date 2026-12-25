@@ -15,6 +15,11 @@ import { runCli } from './aireview'
 import { readSession, sessionDetail } from './sessions'
 import { dirs } from './paths'
 import { gitBin } from './git'
+import { maskSecrets } from './evidence'
+import { proveFix, type ProveDeps } from './proveit'
+import { askFresh } from './secondopinion'
+import { modelArgs } from './seckit/modelplan'
+import { getSettings } from './settings'
 
 const SKIP = new Set(['node_modules', 'vendor', '.git', 'dist', 'build', '.next', 'target', 'Pods', 'DerivedData', '.venv', 'venv', '__pycache__', '.cache', 'coverage'])
 
@@ -91,6 +96,7 @@ const SETTINGS = (dir: string): string => {
 
 export interface PatchDeps {
   editor?: (scratch: string, f: Finding) => Promise<void>
+  prove?: Partial<ProveDeps>
   testRunner?: (bin: string, args: string[], cwd: string) => Promise<{ code: number; out: string; err: string }>
 }
 
@@ -125,7 +131,7 @@ export async function proposePatch(sessionId: string, findingId: string, deps: P
     const bin = findCli('claude')
     if (!bin) throw new Error('Claude Code is not installed. Set it up on Tools, or apply a patch by hand.')
     const settings = SETTINGS(dir)
-    const r = await runCli(bin, ['-p', prompt(f), '--permission-mode', 'acceptEdits', '--allowedTools', 'Read,Edit,Write', '--strict-mcp-config', ...(settings ? ['--settings', settings] : [])], scratch, () => {}, 10 * 60_000, () => {})
+    const r = await runCli(bin, ['-p', prompt(f), '--permission-mode', 'acceptEdits', '--allowedTools', 'Read,Edit,Write', '--strict-mcp-config', ...modelArgs('review', getSettings().claudeModels), ...(settings ? ['--settings', settings] : [])], scratch, () => {}, 10 * 60_000, () => {})
     if (r.code !== 0) throw new Error(`The AI stopped without a patch. ${r.err.trim().split('\n').slice(-2).join(' ')}`.trim())
   }
   await run(g, ['add', '-A'], scratch, 60_000)
@@ -138,6 +144,7 @@ export async function proposePatch(sessionId: string, findingId: string, deps: P
     writeFileSync(join(dir, 'record.json'), JSON.stringify(record, null, 2))
     return record
   }
+  record.proof = await proveFix(f, s.codePath, scratch, changed, join(dir, 'prove'), { ask: (p) => askFresh(scratch, p), mask: maskSecrets, ...deps.prove })
   const cmd = testCommand(scratch)
   if (!cmd) {
     record.tests = { ran: false, passed: false, command: '', output: 'No test command found (package.json scripts.test, composer test, or pytest). The patch is not appliable.' }
@@ -181,6 +188,7 @@ export async function applyPatch(id: string, phrase: string): Promise<PatchRecor
   if (r.applied) throw new Error('That patch is already applied.')
   if (phrase !== `APPLY ${id}`) throw new Error(`Type "APPLY ${id}" to apply this patch.`)
   if (!r.tests.ran || !r.tests.passed) throw new Error('The project’s tests did not pass on the patched copy. It cannot be applied.')
+  if (r.proof?.state === 'still') throw new Error('The check says the problem is still there after this fix, so it cannot be applied. Discard it and prepare another.')
   if (!r.files.length) throw new Error('This patch changes no file.')
   const project = readSession(r.sessionId).codePath
   if (!project) throw new Error('The project is no longer on this Mac.')

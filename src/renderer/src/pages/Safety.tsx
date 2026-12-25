@@ -74,6 +74,8 @@ const BLOCKS: Block[] = [
     lines: [
       'AI reviewers run read-only. They can read code but not change it, and they do not load your own MCP servers.',
       'A suggested fix is written in a scratch copy of the project, never in the project itself. Applying it needs you to type a confirmation and the project’s own tests to pass, and a copy is kept so you can roll it back.',
+      'After a fix, the scanner that found the problem checks the fixed copy again, or a fresh reviewer reads it. If the problem is still there, the fix cannot be applied.',
+      'After a review by Claude, a second session may try to disprove the serious findings. Its opinion is shown beside each one and never changes a rating or hides anything. You can turn this off in Settings.',
       'If you pick a cloud AI, the code it reviews is sent to that service under your account. Choose a local model to keep everything on this Mac.'
     ]
   },

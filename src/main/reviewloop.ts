@@ -277,7 +277,7 @@ export async function blindReview(sessionId: string, reviewer: Reviewer): Promis
   const s = readSession(sessionId)
   const op = beginOp(`loop-${sessionId}`)
   try {
-    const text = await askAi(reviewer, blindPrompt(s.title, evidence), op, sessionDir(sessionId))
+    const text = await askAi(reviewer, blindPrompt(s.title, evidence), op, sessionDir(sessionId), 'deep')
     const findings = parseBlind(text)
     writeFileSync(blindFile(sessionId), JSON.stringify(findings, null, 2))
     return loopState(sessionId)
@@ -330,7 +330,7 @@ export async function verifyCombined(sessionId: string, reviewer: Reviewer): Pro
   if (!combined.length) throw new Error('Combine the tool and AI reviews first.')
   const op = beginOp(`loop-${sessionId}`)
   try {
-    const text = await askAi(reviewer, verifierPrompt(combined), op, sessionDir(sessionId))
+    const text = await askAi(reviewer, verifierPrompt(combined), op, sessionDir(sessionId), 'deep')
     const verified = parseVerdicts(text, combined)
     writeFileSync(combinedFile(sessionId), JSON.stringify(verified, null, 2))
     writeFileSync(reportFile(sessionId), loopReport(sessionId, verified))

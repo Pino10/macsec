@@ -649,7 +649,7 @@ async function runWebScan(id: string, url: string, req: WebScanRequest): Promise
               return { findings: await logicChecks(mk(250), { urls, pages: [u!] }, note) }
           }
         }
-        const r = await runAutopilot({ target: url, ask: (prompt) => askAi(req.reviewer, prompt, op, s.raw), exec, pages: await getPages(), findings: () => s.findings, note, line, cancelled: () => s.cancelled })
+        const r = await runAutopilot({ target: url, ask: (prompt) => askAi(req.reviewer, prompt, op, s.raw, 'sort'), exec, pages: await getPages(), findings: () => s.findings, note, line, cancelled: () => s.cancelled })
         const have = new Set(s.findings.map((f) => f.id))
         const fresh = r.findings.filter((f) => !have.has(f.id))
         note(`${r.done.length} checks chosen by the AI in ${r.rounds} ${r.rounds === 1 ? 'round' : 'rounds'}, ${fresh.length} new ${fresh.length === 1 ? 'finding' : 'findings'}. ${r.stopped}`)
@@ -742,7 +742,7 @@ async function runWebScan(id: string, url: string, req: WebScanRequest): Promise
         for (let i = 0; i < todo.length && !s.cancelled; i += BATCH) {
           note(`Items ${i + 1} to ${Math.min(todo.length, i + BATCH)} of ${todo.length}`)
           try {
-            const text = await askAi(req.reviewer, walkPrompt(url, evidence, todo.slice(i, i + BATCH)), op, s.raw)
+            const text = await askAi(req.reviewer, walkPrompt(url, evidence, todo.slice(i, i + BATCH)), op, s.raw, 'sort')
             applied += applyAnswers(list, parseAnswers(text), s.findings)
           } catch (e) {
             note(`A batch failed: ${(e as Error).message}`)

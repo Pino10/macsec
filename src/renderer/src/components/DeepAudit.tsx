@@ -18,12 +18,10 @@ export default function DeepAudit({ engine, onEngine, ai, onAi, projectPath }: {
   const { settings, setPage } = useApp()
   const api = window.macsec
   const [agents, setAgents] = useState<AgentInfo[]>([])
-  const [free, setFree] = useState(false)
   const [desktop, setDesktop] = useState(false)
   const [plan, setPlan] = useState<DeepPlanLine[]>([])
   useEffect(() => {
     void api.invoke('ai:agents').then(setAgents)
-    void api.invoke('freellm:get').then((f) => setFree(f.hasKey))
     void api.invoke('desktop:status').then((d) => setDesktop(d.app))
   }, [api])
   useEffect(() => {
@@ -38,8 +36,7 @@ export default function DeepAudit({ engine, onEngine, ai, onAi, projectPath }: {
   const choices: { id: DeepReviewerKind; title: string; text: string; icon: React.ReactNode; ok: boolean }[] = [
     { id: 'claude', title: 'Claude Code', text: claude ? 'Your Claude account. The strongest choice for the long audit.' : 'Needs its command line tool: set it up on Tools.', icon: <Sparkles size={16} />, ok: claude },
     { id: 'claude-desktop', title: 'Claude Desktop', text: projectPath ? 'Copies the request and opens the Claude app: you paste it in its Code tab.' : 'Needs a project on this Mac: the Claude app reads folders on this Mac.', icon: <MonitorUp size={16} />, ok: desktop && !!projectPath },
-    { id: 'claude-local', title: model ? `claudelm: ${model.split('/').pop()}` : 'claudelm', text: model && claude ? 'Claude Code on your model in LM Studio. Private, but slower and shallower.' : 'Needs Claude Code and a model chosen on Tools.', icon: <Cpu size={16} />, ok: claude && !!model },
-    { id: 'claude-free', title: 'claudefree', text: claude && free ? 'Claude Code on Free LLM API. Free, with the limits of your free keys. The code goes to the provider your chain picks.' : 'Needs Claude Code and Free LLM API connected on Tools.', icon: <Network size={16} />, ok: claude && free }
+    { id: 'claude-local', title: model ? `claudelm: ${model.split('/').pop()}` : 'claudelm', text: model && claude ? 'Claude Code on your model in LM Studio. Private, but slower and shallower.' : 'Needs Claude Code and a model chosen on Tools.', icon: <Cpu size={16} />, ok: claude && !!model }
   ]
   return (
     <div className="deep">

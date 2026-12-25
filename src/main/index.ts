@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import { basename, isAbsolute, join, normalize, resolve, sep } from 'path'
 import { pathToFileURL } from 'url'
 import { release } from 'os'
-import type { ApiScanRequest, Channels, Events, Finding, FreeLlmInfo, IntegrationsInfo, ReconRequest, ReviewRequest, Reviewer, ScanMode, SessionInfo, SkillPackInfo, WebScanRequest } from '../shared/types'
+import type { ApiScanRequest, Channels, Events, Finding, IntegrationsInfo, ReconRequest, ReviewRequest, Reviewer, ScanMode, SessionInfo, SkillPackInfo, WebScanRequest } from '../shared/types'
 import type { ImpactPlan, ImpactPlanRequest, ImpactRunRequest, PlannedStep } from '../shared/impact'
 import { dirs, ensureDirs } from './paths'
 import { getSettings, setSettings } from './settings'
@@ -16,8 +16,6 @@ import { getSecret, setSecret, setSecretsCrypto } from './secrets'
 import { configureGitHub } from './seckit/ghapi'
 import { latestPerTarget } from '../shared/latest'
 import { USER_AGENT } from './download'
-import { FREE_KEY, freeConfig } from './freellm'
-import { checkFreeLlm, checkFreeLlmKey, FREELLM_MODELS, freeLlmModel, freeLlmUrl } from './seckit/freellm'
 import { ensureSkills, listSkills, skillPlan } from './skills'
 import { autoRunFinished, checkPackages, isAutoRun, setWatch, startWatch, watchInfo } from './watch'
 import { chosenLocal, setModelCrypto, detectLlms, testLlm, listServers, saveServer, deleteServer } from './models'
@@ -48,6 +46,7 @@ import { startMobileScan } from './mobilescan'
 import { configureContainer, containerStatus, startContainer, stopContainer, uninstallContainer } from './containerruntime'
 import { chooseMobsfFolder, mobsfStatus, removeMobsf, startMobsf, stopMobsf, stopMobsfQuietly } from './mobsf'
 import { clearPlugins, deletePlugin, listPlugins, pluginPresets, runPlugin, savePlugin } from './plugins'
+import { MODEL_CHOICES } from './seckit/modelplan'
 import { applyPatch, discardPatch, listPatches, proposePatch, rollbackPatch } from './patch'
 import { blindReview, combineReview, loopState, verifyCombined } from './reviewloop'
 import { startAdAudit } from './adreview'
@@ -269,7 +268,7 @@ function allowedProject(path: unknown): string {
 }
 
 const MODES = ['quick', 'standard', 'thorough'] as const
-const REVIEWERS = ['none', 'claude', 'claude-local', 'claude-free', 'codex', 'gemini', 'model'] as const
+const REVIEWERS = ['none', 'claude', 'claude-local', 'codex', 'gemini', 'model'] as const
 
 function validWeb(req: unknown): WebScanRequest {
   const r = (req ?? {}) as Partial<WebScanRequest>
@@ -326,8 +325,8 @@ function validReview(req: unknown): ReviewRequest {
   else throw new ValidationError('That source is not valid.')
   const deepEngine = r.deep && typeof r.deep === 'object' ? (['cloudflare', 'anthropic', 'both'] as const).find((e) => e === (r.deep as { engine?: unknown }).engine) : undefined
   if (r.deep && !deepEngine) throw new ValidationError('Pick which deep audit to run.')
-  const reviewer = pick(r.reviewer, ['none', 'claude', 'claude-local', 'claude-free', 'codex', 'gemini', 'model'] as const, 'claude')
-  if (deepEngine && !(['claude', 'claude-local', 'claude-free'] as const).includes(reviewer as 'claude')) throw new ValidationError('A deep audit runs through Claude Code: pick Claude Code, Claude Code on your model or Claude Code on Free LLM API.')
+  const reviewer = pick(r.reviewer, ['none', 'claude', 'claude-local', 'codex', 'gemini', 'model'] as const, 'claude')
+  if (deepEngine && !(['claude', 'claude-local'] as const).includes(reviewer as 'claude')) throw new ValidationError('A deep audit runs through Claude Code: pick Claude Code or Claude Code on your model.')
   return {
     source,
     ...(deepEngine ? { deep: { engine: deepEngine } } : {}),
@@ -437,6 +436,8 @@ function registerIpc(): void {
     }
     if (['ion', 'violet', 'green', 'amber', 'rose'].includes(p.accent as string)) safe.accent = p.accent as never
     if (p.textSize === 'normal' || p.textSize === 'large') safe.textSize = p.textSize
+    if ((MODEL_CHOICES as readonly string[]).includes(p.claudeModels as string)) safe.claudeModels = p.claudeModels as never
+    if (typeof p.disprove === 'boolean') safe.disprove = p.disprove
     if (typeof p.explainSimply === 'boolean') safe.explainSimply = p.explainSimply
     if (p.welcomed === true) safe.welcomed = true
     return setSettings(safe)
@@ -685,7 +686,7 @@ function registerIpc(): void {
   handle('review:deep-plan', (req) => {
     const r = (req ?? {}) as Partial<{ engine: string; reviewer: string }>
     const engine = (['cloudflare', 'anthropic', 'both'] as const).find((e) => e === r.engine)
-    const reviewer = (['claude', 'claude-local', 'claude-free', 'claude-desktop'] as const).find((e) => e === r.reviewer)
+    const reviewer = (['claude', 'claude-local', 'claude-desktop'] as const).find((e) => e === r.reviewer)
     if (!engine || !reviewer) throw new ValidationError('That deep audit request is not valid.')
     const st = getSettings()
     return deepPlanFor({ engine, reviewer, local: reviewer === 'claude-local' ? chosenLocal() : undefined })
@@ -804,38 +805,9 @@ function registerIpc(): void {
   const writeCli = (): void => {
     writeFileSync(cliPath(), macsecCli(join(dirs.config(), 'mcp-token'), MCP_PORT), { mode: 0o755 })
   }
-  // ---- Free LLM API: your free keys behind one address, for Claude Code reviews
-  let freeCheck: { ok: boolean | null; note: string; models: string[] } = { ok: null, note: '', models: [...FREELLM_MODELS] }
-  const freeInfo = async (): Promise<FreeLlmInfo> => ({ ...freeConfig(), hasKey: !!getSecret(FREE_KEY), claudeCode: (await listAgents()).some((a) => a.id === 'claude' && a.installed), ...freeCheck })
-  const runFreeCheck = async (): Promise<void> => {
-    const key = getSecret(FREE_KEY)
-    if (!key) {
-      freeCheck = { ok: false, note: 'Paste the unified key from Free LLM API’s Keys page.', models: [...FREELLM_MODELS] }
-      return
-    }
-    const r = await checkFreeLlm(freeConfig().baseUrl, key)
-    freeCheck = { ok: r.ok, note: r.note, models: r.ok ? r.models : [...FREELLM_MODELS] }
-  }
-  handle('freellm:get', () => freeInfo())
-  handle('freellm:check', async () => {
-    await runFreeCheck()
-    return freeInfo()
-  })
-  handle('freellm:save', async (o) => {
-    if (!o || typeof o !== 'object') throw new ValidationError('That is not a Free LLM API setting.')
-    try {
-      const baseUrl = freeLlmUrl(String(o.baseUrl ?? ''))
-      const model = freeLlmModel(String(o.model ?? ''))
-      if (o.key === null) setSecret(FREE_KEY, null)
-      else if (typeof o.key === 'string' && o.key.trim()) setSecret(FREE_KEY, checkFreeLlmKey(o.key))
-      setSettings({ freellm: { baseUrl, model } })
-    } catch (e) {
-      throw new ValidationError((e as Error).message)
-    }
-    await runFreeCheck()
-    if (freeCheck.ok) log('info', 'Free LLM API is connected')
-    return freeInfo()
-  })
+  // Free LLM API was removed in 1.49.0: forget the key MacSec kept for it, and stop choosing it.
+  if (getSecret('freellm-key')) setSecret('freellm-key', null)
+  if ((getSettings().reviewer as string) === 'claude-free') setSettings({ reviewer: 'claude' })
   handle('webhook:set', (cfg, url) => {
     if (cfg === null) {
       setSettings({ webhook: undefined })

@@ -3,6 +3,8 @@
  * Claude Code on the AI the person picked. The shared parts (the command, the checks, reading the
  * results) are in seckit/deepaudit.ts; this file connects them to a MacSec code review session.
  */
+import { modelFor } from './seckit/modelplan'
+import { getSettings } from './settings'
 import { randomUUID } from 'crypto'
 import { existsSync, mkdirSync, readFileSync } from 'fs'
 import { join } from 'path'
@@ -27,7 +29,7 @@ export function deepPlanFor(o: { engine: DeepEngine; reviewer: DeepReviewer; loc
   return deepPlan({ engine: o.engine, reviewer: o.reviewer, model: o.local?.model, packs, app: 'MacSec', outFolder: '~/MacSec/sessions/<session>/deep-audit' })
 }
 
-const minutes = (engine: 'cloudflare' | 'anthropic', reviewer: string): number => (engine === 'cloudflare' ? 360 : 60) * (reviewer === 'claude-local' || reviewer === 'claude-free' ? 1.5 : 1)
+const minutes = (engine: 'cloudflare' | 'anthropic', reviewer: string): number => (engine === 'cloudflare' ? 360 : 60) * (reviewer === 'claude-local' ? 1.5 : 1)
 
 const SEVERITY_TITLE = (f: DeepFinding): string => (f.state === 'confirmed' ? f.title : `Needs checking: ${f.title}`)
 
@@ -67,7 +69,7 @@ export async function deepAuditStep(o: {
   root: string
   name: string
   engine: DeepEngine
-  reviewer: 'claude' | 'claude-local' | 'claude-free'
+  reviewer: 'claude' | 'claude-local'
   local?: LocalModel
   onChild: (c: ChildProcess) => void
   onStatus: (text: string) => void
@@ -97,7 +99,7 @@ export async function deepAuditStep(o: {
       root: o.root,
       plugins: [packPluginDir(packsRoot(), ENGINE_PACK[e])!],
       session: { id: randomUUID(), name: `MacSec deep audit: ${o.name}` },
-      model: o.reviewer === 'claude' ? undefined : o.local?.model,
+      model: o.reviewer === 'claude' ? (modelFor('deep', getSettings().claudeModels) ?? undefined) : o.local?.model,
       localEnv: o.reviewer === 'claude' || !o.local ? undefined : localModelEnv(o.local)
     })
     session = run.args[run.args.indexOf('--session-id') + 1]

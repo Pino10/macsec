@@ -9,6 +9,8 @@ import type { ChildProcess } from 'child_process'
 import type { Finding, SessionDetail } from '../shared/types'
 import { findCli } from './agents'
 import { runCli } from './aireview'
+import { modelArgs } from './seckit/modelplan'
+import { getSettings } from './settings'
 import { maskSecrets } from './evidence'
 import { readSession, sessionDetail, setSecondOpinion } from './sessions'
 import { dirs } from './paths'
@@ -76,24 +78,71 @@ export function excerptFor(root: string, f: Finding): string {
   }
 }
 
-export async function secondOpinion(sessionId: string, findingId: string, onChild?: (c: ChildProcess) => void): Promise<SessionDetail> {
-  const s = readSession(sessionId)
-  const d = sessionDetail(sessionId)
-  const f = d.findings.find((x) => x.id === findingId)
-  if (!f) throw new Error('That finding is not in this result.')
-  if (!s.codePath) throw new Error('The code is no longer on this Mac for this result. Keep the code next time, or run the review on a local project.')
+/** Asks a fresh session about one finding. It sees the finding and the code around it, nothing else. */
+export async function askOpinion(root: string, f: Finding, onChild: (c: ChildProcess) => void = () => {}): Promise<Opinion> {
+  const text = await askFresh(root, secondOpinionPrompt(f, excerptFor(root, f)), onChild)
+  return { ...parseOpinion(text), by: 'Claude Code', at: new Date().toISOString() }
+}
+
+/** One question to a new Claude Code session: read-only, no memory of any other review. */
+export async function askFresh(cwd: string, prompt: string, onChild: (c: ChildProcess) => void = () => {}): Promise<string> {
   const bin = findCli('claude')
   if (!bin) throw new Error('Claude Code’s command line tool is not installed. Set it up on Tools, or use another reviewer for the review itself.')
   const work = join(dirs.config(), 'second-opinion')
   mkdirSync(work, { recursive: true, mode: 0o700 })
   const settings = SETTINGS(work)
-  const prompt = secondOpinionPrompt(f, excerptFor(s.codePath, f))
-  const r = await runCli(bin, ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--allowedTools', 'Read', ...(settings ? ['--settings', settings] : [])], s.codePath, onChild ?? (() => {}), 4 * 60_000, () => {})
+  const r = await runCli(bin, ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--allowedTools', 'Read', '--no-session-persistence', ...modelArgs('deep', getSettings().claudeModels), ...(settings ? ['--settings', settings] : [])], cwd, onChild, 4 * 60_000, () => {})
   if (r.code !== 0 || !r.out.trim()) {
-    if (/log ?in|auth|credential|api key/i.test(r.err)) throw new Error('Claude Code is not signed in. Run claude once in Terminal to sign in.')
+    if (/log ?in|auth|credential|api key/i.test(r.err + r.out)) throw new Error('Claude Code is not signed in. Run claude once in Terminal to sign in.')
     throw new Error(`The second AI stopped without an answer. ${r.err.trim().split('\n').slice(-2).join(' ')}`.trim())
   }
-  const o = parseOpinion(r.out)
-  setSecondOpinion(sessionId, findingId, { ...o, by: 'Claude Code', at: new Date().toISOString() })
+  return r.out
+}
+
+export async function secondOpinion(sessionId: string, findingId: string, onChild?: (c: ChildProcess) => void): Promise<SessionDetail> {
+  const s = readSession(sessionId)
+  const f = sessionDetail(sessionId).findings.find((x) => x.id === findingId)
+  if (!f) throw new Error('That finding is not in this result.')
+  if (!s.codePath) throw new Error('The code is no longer on this Mac for this result. Keep the code next time, or run the review on a local project.')
+  setSecondOpinion(sessionId, findingId, await askOpinion(s.codePath, f, onChild))
   return sessionDetail(sessionId)
+}
+
+const MOST = 15
+/** The findings worth a second reviewer: serious, about code, still standing, and without a proof of their own. */
+export function toDisprove(findings: Finding[]): Finding[] {
+  const rank = { critical: 0, high: 1, medium: 2, low: 3, info: 4 }
+  return findings
+    .filter((f) => (f.severity === 'critical' || f.severity === 'high') && f.category !== 'dependency' && !!f.file && f.verdict !== 'false-positive' && !f.proof && !f.triage && !f.secondOpinion)
+    .sort((a, b) => rank[a.severity] - rank[b.severity])
+    .slice(0, MOST)
+}
+
+/** Two at a time. Writes each answer onto its finding; a question that fails leaves the finding as it was. */
+export async function disproveAll(root: string, list: Finding[], onChild: (c: ChildProcess) => void, tick: (done: number) => void, cancelled: () => boolean, ask: typeof askOpinion = askOpinion): Promise<Record<Opinion['verdict'] | 'failed', number>> {
+  const n = { seconded: 0, refuted: 0, uncertain: 0, failed: 0 }
+  const queue = [...list]
+  let done = 0
+  let broken = 0
+  await Promise.all(
+    [0, 1].map(async () => {
+      for (let f = queue.shift(); f && !cancelled(); f = queue.shift()) {
+        if (broken >= 3) {
+          // Signed out or out of limit: asking the rest would fail the same way.
+          n.failed++
+          continue
+        }
+        try {
+          f.secondOpinion = await ask(root, f, onChild)
+          n[f.secondOpinion.verdict]++
+          broken = 0
+        } catch {
+          n.failed++
+          broken++
+        }
+        tick(++done)
+      }
+    })
+  )
+  return n
 }

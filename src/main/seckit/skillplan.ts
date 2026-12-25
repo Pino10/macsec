@@ -238,11 +238,11 @@ export function recommend(items: SkillItem[], stack: StackTag[], o: { changesOnl
   return items.filter((i) => on.has(i.id)).map((i) => i.id)
 }
 
-export type ReviewerSpeed = 'claude' | 'claude-free' | 'claude-local' | 'codex' | 'gemini' | 'coderabbit' | 'model' | string
+export type ReviewerSpeed = 'claude' | 'claude-local' | 'codex' | 'gemini' | 'coderabbit' | 'model' | string
 
 /** A rough range in minutes: bigger projects, more skills and slower models take longer. */
 export function estimateMinutes(o: { files: number; skills: number; guides?: number; reviewer: ReviewerSpeed }): [number, number] {
-  const speed: Record<string, number> = { claude: 1, 'claude-free': 1.6, 'claude-local': 3, codex: 1.1, gemini: 1.1, coderabbit: 0.6, model: 2.5 }
+  const speed: Record<string, number> = { claude: 1, 'claude-local': 3, codex: 1.1, gemini: 1.1, coderabbit: 0.6, model: 2.5 }
   const m = (2 + o.files / 140 + o.skills * 0.3 + (o.guides ?? 0) * 0.08) * (speed[o.reviewer] ?? 1.2)
   const lo = Math.max(2, Math.round(m * 0.8))
   return [lo, Math.max(lo + 1, Math.round(m * 1.4))]

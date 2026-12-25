@@ -1,3 +1,12 @@
+## 1.49.0: the Christmas edition
+
+- **A second reviewer tries to prove the first one wrong.** After a code review by Claude, a fresh session looks at the serious findings on its own and says which look like false alarms. Each finding shows "Agreed twice" or "Doubted", with the reason. It never changes a rating or hides anything. You can turn it off in Settings.
+- **Fix and prove.** One button on a finding: MacSec fixes a copy, then checks the problem is really gone. The scanner that found it scans the original and the fixed files again, or a fresh reviewer tries to show it is still there. A fix that did not work can no longer be applied.
+- **Attack paths as a picture.** See how an attacker would go from one weakness to the next, with the one fix that breaks the path glowing.
+- **The right Claude model for each job.** Haiku for quick sorting, Sonnet for reviews, Opus for deep reviews and for disproving findings. Always the newest your account has. Settings lets you choose one for everything.
+- **Free LLM API is gone.** It was slow and often failed. MacSec forgets the key it kept for it. The Free LLM API app itself is not touched.
+- **Fixed:** the title of a result no longer gets squeezed to one word per line on smaller windows.
+
 ## 1.48.0
 
 - **The classic look is back.** The deep glass design with the big glowing score core on the Overview, the floating sidebar and the colour you knew. The flat look from 1.44 to 1.47 is gone.

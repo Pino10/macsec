@@ -134,7 +134,7 @@ export interface Finding {
   controlled?: { runId: string; engagementRef: string; at: string; shows: string[] }
 }
 
-export type Reviewer = 'none' | 'claude' | 'claude-local' | 'claude-free' | 'codex' | 'gemini' | 'model'
+export type Reviewer = 'none' | 'claude' | 'claude-local' | 'codex' | 'gemini' | 'model'
 
 /** How much a scan covers. Every mode only reads: nothing is changed, fuzzed or attacked. */
 export type ScanMode = 'quick' | 'standard' | 'thorough'
@@ -225,7 +225,7 @@ export type ReviewDepth = 'quick' | 'standard' | 'deep'
 export type ReviewFocus = 'security' | 'bugs' | 'all'
 
 export type DeepEngine = 'cloudflare' | 'anthropic' | 'both'
-export type DeepReviewerKind = 'claude' | 'claude-local' | 'claude-free' | 'claude-desktop'
+export type DeepReviewerKind = 'claude' | 'claude-local' | 'claude-desktop'
 
 export interface DeepPlanRequest {
   engine: DeepEngine
@@ -480,11 +480,13 @@ export interface MobsfStatus {
 }
 
 export interface AppSettings {
+  /** Which Claude model does what: auto picks the right one for each job. */
+  claudeModels?: 'auto' | 'default' | 'haiku' | 'sonnet' | 'opus'
+  /** After a Claude review, a second session tries to disprove every serious finding. On unless turned off. */
+  disprove?: boolean
   /** Laramac's www folder by default. */
   wwwPath: string
   llm: { baseUrl: string; model: string }
-  /** Free LLM API's address and model. Its key is a secret, in the Keychain. */
-  freellm?: { baseUrl: string; model: string }
   /** 'auto' (the first editor found), an editor id from seckit/editors.ts, or 'custom' (editorApp). */
   editor?: string
   editorApp?: string | null
@@ -518,16 +520,6 @@ export interface AppSettings {
   /** The person's own MobSF folder (checked before use). */
   mobsf?: { path?: string }
   container?: { dockerPath?: string; dockerHost?: string; home?: string; colimaHome?: string; limaHome?: string; managedDir?: string }
-}
-
-export interface FreeLlmInfo {
-  baseUrl: string
-  model: string
-  hasKey: boolean
-  claudeCode: boolean
-  models: string[]
-  ok: boolean | null
-  note: string
 }
 
 export interface IntegrationsInfo {
@@ -753,9 +745,6 @@ export interface Channels {
   'packs:remove': { args: [string]; result: SkillPackInfo[] }
   'editors:list': { args: []; result: { found: { id: string; name: string }[]; current: string | null } }
   'editors:choose-app': { args: []; result: { app: string; name: string } | null }
-  'freellm:get': { args: []; result: FreeLlmInfo }
-  'freellm:check': { args: []; result: FreeLlmInfo }
-  'freellm:save': { args: [{ baseUrl: string; model: string; key?: string | null }]; result: FreeLlmInfo }
   'integrations:get': { args: []; result: IntegrationsInfo }
   'kit:leaks': { args: []; result: LeakKitInfo }
   'kit:save': { args: []; result: string }
@@ -864,7 +853,18 @@ export interface PluginRun {
   container?: boolean
 }
 
+/** Whether a fix made in a scratch copy really removes the problem. */
+export interface PatchProof {
+  state: 'gone' | 'still' | 'unsure'
+  /** The scanner that found it, or a fresh reviewer. */
+  how: string
+  detail: string
+  /** Problems the fix itself brought in. */
+  added: string[]
+}
+
 export interface PatchRecord {
+  proof?: PatchProof
   id: string
   sessionId: string
   findingId: string

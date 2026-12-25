@@ -19,7 +19,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'fs'
 import { isAbsolute, join, normalize } from 'path'
 
 export type DeepEngine = 'cloudflare' | 'anthropic' | 'both'
-export type DeepReviewer = 'claude' | 'claude-local' | 'claude-free' | 'claude-desktop'
+export type DeepReviewer = 'claude' | 'claude-local' | 'claude-desktop'
 
 export interface DeepEngineInfo {
   id: DeepEngine
@@ -61,7 +61,6 @@ export const DEEP_ENGINES: DeepEngineInfo[] = [
 export const DEEP_REVIEWER_NAMES: Record<DeepReviewer, string> = {
   claude: 'Claude Code',
   'claude-local': 'Claude Code on your model (LM Studio or Ollama)',
-  'claude-free': 'Claude Code on Free LLM API',
   'claude-desktop': 'Claude Desktop'
 }
 
@@ -69,7 +68,6 @@ export const DEEP_REVIEWER_NAMES: Record<DeepReviewer, string> = {
 export const DEEP_REVIEWER_PRIVACY: Record<DeepReviewer, string> = {
   claude: 'The code it reads is sent to Anthropic, through your Claude account.',
   'claude-local': 'Nothing leaves this Mac: your own model reads the code.',
-  'claude-free': 'The code it reads is sent to the free provider your Free LLM API chain picks.',
   'claude-desktop': 'You paste the request into the Claude app yourself; what it reads is sent to Anthropic.'
 }
 

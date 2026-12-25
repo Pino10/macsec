@@ -122,7 +122,7 @@ export default function WebScan(): React.JSX.Element {
     if (o.pacing === 'gentle' || o.pacing === 'normal') setPacing(o.pacing)
     if (o.confirm && typeof o.confirm === 'object' && !Array.isArray(o.confirm)) setCc({ ...emptyConfirm(), ...(o.confirm as ConfirmOptions) })
     if (typeof o.white === 'boolean') setBox(o.white ? 'white' : 'black')
-    if (o.reviewer === 'none' || o.reviewer === 'claude' || o.reviewer === 'claude-local' || o.reviewer === 'claude-free' || o.reviewer === 'codex' || o.reviewer === 'gemini' || o.reviewer === 'model') setReviewer(o.reviewer)
+    if (o.reviewer === 'none' || o.reviewer === 'claude' || o.reviewer === 'claude-local' || o.reviewer === 'codex' || o.reviewer === 'gemini' || o.reviewer === 'model') setReviewer(o.reviewer)
     setAutopilot(o.autopilot === true)
     setChecklist(o.checklist === true)
     notify({ kind: 'info', text: 'Profile applied. Sign in again for this host.' })

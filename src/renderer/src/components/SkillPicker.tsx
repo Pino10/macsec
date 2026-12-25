@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { BookOpen, ChevronDown, Clock, Sparkles } from 'lucide-react'
 import type { SkillPlan } from '@shared/types'
 
-const SPEED: Record<string, number> = { claude: 1, 'claude-free': 1.6, 'claude-local': 3, codex: 1.1, gemini: 1.1, coderabbit: 0.6, model: 2.5 }
+const SPEED: Record<string, number> = { claude: 1, 'claude-local': 3, codex: 1.1, gemini: 1.1, coderabbit: 0.6, model: 2.5 }
 
 /** A rough range in minutes (the same sum as seckit/skillplan's estimateMinutes). */
 function estimate(files: number, skills: number, guides: number, reviewer: string): [number, number] {
