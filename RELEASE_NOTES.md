@@ -1,3 +1,11 @@
+## 1.49.1: fixes from the first real run
+
+- **The second reviewer can now follow the code.** On a real project it answered "could not settle" for every finding, because it only saw a few lines around each one. It can now open the other files of the same project to check. It still cannot change anything, and it still never sees what the first reviewer thought.
+- **Fix and prove says why when it changes nothing.** Before, you only read that no file was changed.
+- **A prepared fix stays with its own finding.** It used to stay on screen when you opened another finding.
+- **The window always opens.** After an update it could stay hidden, and clicking the Dock icon did not bring it back.
+- **The Stop button is readable in the light look.**
+
 ## 1.49.0: the Christmas edition
 
 - **A second reviewer tries to prove the first one wrong.** After a code review by Claude, a fresh session looks at the serious findings on its own and says which look like false alarms. Each finding shows "Agreed twice" or "Doubted", with the reason. It never changes a rating or hides anything. You can turn it off in Settings.

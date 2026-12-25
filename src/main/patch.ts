@@ -94,6 +94,12 @@ const SETTINGS = (dir: string): string => {
   }
 }
 
+/** What the AI said at the end: its summary line, or its last paragraph. Masked, and short enough to read. */
+export function aiSaid(out: string): string {
+  const line = /SUMMARY:[\s*]*(.+)/i.exec(out)?.[1] ?? out.trim().split(/\n\s*\n/).pop() ?? ''
+  return maskSecrets(line.trim()).slice(0, 700)
+}
+
 export interface PatchDeps {
   editor?: (scratch: string, f: Finding) => Promise<void>
   prove?: Partial<ProveDeps>
@@ -125,6 +131,7 @@ export async function proposePatch(sessionId: string, findingId: string, deps: P
   await run(g, ['add', '-A'], scratch, 60_000)
   await run(g, ['-c', 'user.email=macsec@local', '-c', 'user.name=MacSec', 'commit', '-qm', 'baseline'], scratch, 120_000)
 
+  let said = ''
   const before = (await run(g, ['status', '--porcelain'], scratch, 20_000)).out
   if (deps.editor) await deps.editor(scratch, f)
   else {
@@ -132,6 +139,7 @@ export async function proposePatch(sessionId: string, findingId: string, deps: P
     if (!bin) throw new Error('Claude Code is not installed. Set it up on Tools, or apply a patch by hand.')
     const settings = SETTINGS(dir)
     const r = await runCli(bin, ['-p', prompt(f), '--permission-mode', 'acceptEdits', '--allowedTools', 'Read,Edit,Write', '--strict-mcp-config', ...modelArgs('review', getSettings().claudeModels), ...(settings ? ['--settings', settings] : [])], scratch, () => {}, 10 * 60_000, () => {})
+    said = r.out
     if (r.code !== 0) throw new Error(`The AI stopped without a patch. ${r.err.trim().split('\n').slice(-2).join(' ')}`.trim())
   }
   await run(g, ['add', '-A'], scratch, 60_000)
@@ -140,7 +148,8 @@ export async function proposePatch(sessionId: string, findingId: string, deps: P
   const record: PatchRecord = { id, sessionId, findingId, title: f.title, createdAt: new Date().toISOString(), dir, scratch, diff, files: changed, tests: { ran: false, passed: false, command: '', output: '' }, applied: false, rolledBack: false }
   if (!diff.trim() || before.includes('??')) {
     // The baseline commit makes untracked files tracked, so a diff of nothing means no edit.
-    record.error = 'The AI did not change any file. The finding may be a false positive, or it needs a decision a patch cannot make.'
+    const why = aiSaid(said)
+    record.error = why ? `The AI changed nothing, and says why: ${why}` : 'The AI did not change any file. The finding may be a false positive, or it needs a decision a patch cannot make.'
     writeFileSync(join(dir, 'record.json'), JSON.stringify(record, null, 2))
     return record
   }
