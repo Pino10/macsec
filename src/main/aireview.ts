@@ -20,6 +20,7 @@ import { chatWithLlm } from './models'
 import { modelArgs } from './seckit/modelplan'
 import { getSettings } from './settings'
 import { fid } from './scanners/parse'
+import { maskSecrets } from './evidence'
 
 const FOCUS: Record<ReviewFocus, string> = {
   security: 'security vulnerabilities',
@@ -166,6 +167,26 @@ export function runCli(bin: string, args: string[], cwd: string, onChild: (c: Ch
   })
 }
 
+/** The report is there when Claude ended normally and wrote the list MacSec reads. */
+export const hasReport = (r: { code: number | null; out: string }): boolean => r.code === 0 && /```json\s*\{/.test(r.out)
+const SIGNED_OUT = /log ?in|sign(ed)? ?in|authenticat|credential|api key|unauthorized/i
+const LIMIT = /usage limit|limit reached|out of (extra )?usage|rate limit|quota|credit balance/i
+/** Asking again helps when Claude simply stopped talking. Not when it was stopped, is signed out or is out of limit. */
+export const worthAsking = (r: { code: number | null; out: string; err: string }): boolean => {
+  if (hasReport(r) || r.code === null || r.code > 128) return false
+  const said = `${r.err}\n${r.code === 0 ? '' : r.out.slice(-600)}`
+  return !SIGNED_OUT.test(said) && !LIMIT.test(said)
+}
+/** Why there is no report, in Claude Code's own last words. It writes some errors to the normal output. */
+export function whyNoReport(r: { code: number | null; out: string; err: string }): string {
+  const said = maskSecrets([r.err.trim(), r.out.trim()].filter(Boolean).join('\n').split('\n').slice(-3).join(' ')).slice(0, 260)
+  if (LIMIT.test(said)) return `Your Claude limit is used up for now, so there is no AI report. ${said}`
+  if (SIGNED_OUT.test(said)) return 'Claude Code is not signed in. Run claude once in Terminal to sign in.'
+  if (r.code === null || r.code > 128) return 'Claude Code was stopped before it wrote a report: it took too long, or it was closed.'
+  return `Claude Code stopped without a report${r.code ? ` (code ${r.code})` : ', twice, without saying why'}. ${said}`.trim()
+}
+const FINISH = 'You stopped before writing the report. Do not start again and do not propose a plan. Using what you already read, write the complete report now as your answer, in the format you were given, ending with the fenced json block.'
+
 const TIMEOUT: Record<ReviewDepth, number> = { quick: 15, standard: 40, deep: 120 }
 
 /**
@@ -190,10 +211,12 @@ export async function reviewWithClaude(root: string, prompt: string, depth: Revi
   if (local && r.code !== 0) throw new Error(explainFailure('claude-local', r.err))
   // Older Claude Code versions: without the newer options.
   if (r.code !== 0 && /unknown option/i.test(r.err)) r = await runCli(bin, ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--allowedTools', 'Read,Grep,Glob'], root, onChild, TIMEOUT[depth] * 60_000, onActivity)
-  if (r.code !== 0 || !r.out.trim()) {
-    if (/log ?in|auth|credential|api key/i.test(r.err)) throw new Error('Claude Code is not signed in. Run claude once in Terminal to sign in.')
-    throw new Error(`Claude Code stopped without a report. ${r.err.trim().split('\n').slice(-2).join(' ')}`.trim())
+  // In a real run Claude read everything and then ended without a word. The same conversation is asked once to finish.
+  if (session && worthAsking(r)) {
+    const again = await runCli(bin, ['-p', FINISH, ...base.slice(2), '--resume', session.id], root, onChild, 15 * 60_000, onActivity, env)
+    if (hasReport(again) || !r.out.trim()) r = again
   }
+  if (r.code !== 0 || !r.out.trim()) throw new Error(whyNoReport(r))
   return parseAiOutput(r.out, 'Claude Code')
 }
 

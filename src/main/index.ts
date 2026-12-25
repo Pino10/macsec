@@ -147,6 +147,8 @@ function createWindow(): void {
     })
   }
   const win = mainWindow
+  mainWindow.webContents.on('did-fail-load', (_e, code, why) => log('warn', `The window did not load: ${why} (${code})`))
+  mainWindow.webContents.on('render-process-gone', (_e, d) => log('warn', `The window stopped: ${d.reason} (${d.exitCode})`))
   mainWindow.once('ready-to-show', () => win.show())
   // After an update macOS can hold back the first paint, and then ready-to-show never comes: show it anyway.
   const late = setTimeout(() => {

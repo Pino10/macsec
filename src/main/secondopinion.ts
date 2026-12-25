@@ -119,9 +119,17 @@ const MOST = 15
 /** The findings worth a second reviewer: serious, about code, still standing, and without a proof of their own. */
 export function toDisprove(findings: Finding[]): Finding[] {
   const rank = { critical: 0, high: 1, medium: 2, low: 3, info: 4 }
+  // Old copies of a project repeat the same line: one of them is enough, so the fifteen go further.
+  const seen = new Set<string>()
+  const line = (f: Finding): string => (f.context ? (f.context.lines[f.context.at - f.context.start] ?? '') : (f.snippet ?? '')).trim()
   return findings
     .filter((f) => (f.severity === 'critical' || f.severity === 'high') && f.category !== 'dependency' && !!f.file && f.verdict !== 'false-positive' && !f.proof && !f.triage && !f.secondOpinion)
     .sort((a, b) => rank[a.severity] - rank[b.severity])
+    .filter((f) => {
+      if (!line(f)) return true
+      const same = `${f.title}|${f.file!.split('/').pop()}|${line(f)}`
+      return !seen.has(same) && !!seen.add(same)
+    })
     .slice(0, MOST)
 }
 

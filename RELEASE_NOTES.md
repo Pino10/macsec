@@ -1,3 +1,10 @@
+## 1.49.2: a clean restart after updates
+
+- **MacSec opens properly after an update.** The new version used to come back with an empty window until you quit and opened it again. This helps from the next update on: if the window is empty after this one, quit MacSec and open it once more.
+- **A review that stops early is picked up again.** Claude once read a whole project and then ended without writing its report. MacSec now asks the same conversation to finish. If there is still no report, it says why, and the result says clearly that it only holds raw scanner alarms.
+- **Second opinions go further.** Old copies of a project repeat the same line many times. The second reviewer now looks at it once and uses its 15 checks on different problems.
+- **Every page opens at its top.** It used to stay at the place where you had scrolled the page before.
+
 ## 1.49.1: fixes from the first real run
 
 - **The second reviewer can now follow the code.** On a real project it answered "could not settle" for every finding, because it only saw a few lines around each one. It can now open the other files of the same project to check. It still cannot change anything, and it still never sees what the first reviewer thought.

@@ -133,8 +133,9 @@ function Shell(): React.JSX.Element {
         <Rail />
         <main className="main">
           <EngineBar />
-          <div className="scroll">
-            <div className="page" key={page}>
+          {/* A new page starts at its top, not where the last one was scrolled to. */}
+          <div className="scroll" key={page}>
+            <div className="page">
               <UpdateBar />
               {page === 'new' && <NewTest />}
               {page === 'overview' && <Overview />}
