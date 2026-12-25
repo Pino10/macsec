@@ -84,6 +84,26 @@ export default function Settings(): React.JSX.Element {
           </div>
           <Switch on={!!settings.explainSimply} label="Explain findings simply" onChange={() => void updateSettings({ explainSimply: !settings.explainSimply })} />
         </div>
+        <div className="ms-row">
+          <div className="grow">
+            <div className="row-title">A second reviewer tries to disprove serious findings</div>
+            <div className="row-sub">After a code review by Claude, a fresh session checks up to 15 critical and high findings and says which look like false alarms. It uses more of your Claude limit.</div>
+          </div>
+          <Switch on={settings.disprove !== false} label="A second reviewer tries to disprove serious findings" onChange={() => void updateSettings({ disprove: settings.disprove === false })} />
+        </div>
+        <div className="ms-row">
+          <div className="grow">
+            <div className="row-title">Claude model</div>
+            <div className="row-sub">Haiku sorts quickly, Sonnet reviews, Opus takes the hardest thinking. Always the newest of each that your account has.</div>
+          </div>
+          <select className="input" style={{ width: 230 }} aria-label="Claude model" value={settings.claudeModels ?? 'auto'} onChange={(e) => void updateSettings({ claudeModels: e.target.value as 'auto' })}>
+            <option value="auto">The right one for each job</option>
+            <option value="opus">Always Opus</option>
+            <option value="sonnet">Always Sonnet</option>
+            <option value="haiku">Always Haiku</option>
+            <option value="default">Claude Code’s own choice</option>
+          </select>
+        </div>
       </div>
       <h2 className="section-title">Things you told MacSec to ignore</h2>
       <div className="panel">

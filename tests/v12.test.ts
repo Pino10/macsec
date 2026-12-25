@@ -189,10 +189,10 @@ describe('the Claude Code command for a deep audit', () => {
 describe('what will run, in plain words', () => {
   const packs = [{ id: 'cloudflare', name: 'Cloudflare', commit: 'c1c8a8c1471069fb0e188eeaff69b8e8db6564a8' }, { id: 'anthropic', name: 'Anthropic', commit: '0c6a49f1fa56a1d472575da86a94dbc1edb78eda' }]
   it('names the AI, where the code goes, the skill version and what it may touch', () => {
-    const lines = deepPlan({ engine: 'both', reviewer: 'claude-free', model: 'auto', packs, app: 'MacSec', outFolder: '~/MacSec/sessions/s1' })
+    const lines = deepPlan({ engine: 'both', reviewer: 'claude-local', model: 'deepseek-v4-pro', packs, app: 'MacSec', outFolder: '~/MacSec/sessions/s1' })
     const text = lines.map((l) => `${l.label}: ${l.text}`).join('\n')
-    expect(text).toContain('Claude Code on Free LLM API')
-    expect(text).toContain('free provider')
+    expect(text).toContain('deepseek-v4-pro')
+    expect(text).toContain('your own model reads the code')
     expect(text).toContain('version c1c8a8c')
     expect(text).toContain('version 0c6a49f')
     expect(text).toContain('Anthropic security-review, version 0c6a49f, then Cloudflare')

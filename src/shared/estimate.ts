@@ -57,8 +57,8 @@ export function estimateReview(i: ReviewInput): ReviewEstimate {
   if (i.reviewer === 'claude' || i.reviewer === 'codex' || i.reviewer === 'gemini') {
     return { tokens, costUsd: null, minutes: scannerMinutes + (i.depth === 'deep' ? 25 : 10), note: 'Included in your own plan. No API bill.' }
   }
-  if (i.reviewer === 'claude-local' || i.reviewer === 'claude-free') {
-    return { tokens, costUsd: 0, minutes: scannerMinutes + (i.depth === 'deep' ? 45 : 20), note: i.reviewer === 'claude-free' ? 'Free LLM API: free within your keys, slower.' : 'Your own model on this Mac: no cost, slower.' }
+  if (i.reviewer === 'claude-local') {
+    return { tokens, costUsd: 0, minutes: scannerMinutes + (i.depth === 'deep' ? 45 : 20), note: 'Your own model on this Mac: no cost, slower.' }
   }
   return { tokens, costUsd: Math.round((tokens / 1_000_000) * 3 * 100) / 100, minutes: scannerMinutes + (i.depth === 'deep' ? 40 : 15), note: 'An API model: about $3 per million tokens, so this is a rough bill.' }
 }

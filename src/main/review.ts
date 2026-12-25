@@ -7,7 +7,6 @@
  *  5. Delete the private copy, unless you asked to keep it for fixing.
  */
 import { chosenLocal } from './models'
-import { freeServer } from './freellm'
 import { deepAuditStep, ENGINE_NAME } from './deepreview'
 import { spawn, type ChildProcess } from 'child_process'
 import { randomUUID } from 'crypto'
@@ -19,6 +18,7 @@ import { cloneInto } from './projects'
 import { planScanners, projectStats, SKIP_DIRS, type ScannerRun } from './scanners/plan'
 import { countBySeverity, mergeFindings } from './scanners/parse'
 import { installTool, isInstalled, toolDef, toolEnv, toolPath } from './toolbox'
+import { disproveAll, toDisprove } from './secondopinion'
 import { reviewPrompt, reviewWithClaude, reviewWithCodex, reviewWithModel, type AiResult, reviewWithGemini } from './aireview'
 import { log, redact } from './logs'
 import { addEvidence } from './evidence'
@@ -240,7 +240,7 @@ async function runReview(id: string, req: ReviewRequest): Promise<void> {
 
     // 3. The AI reviewer.
     if (req.reviewer !== 'none' && !r.cancelled) {
-      const name = req.reviewer === 'claude' ? 'Claude Code' : req.reviewer === 'claude-local' ? `Claude Code on ${getSettings().llm.model || 'your model'}` : req.reviewer === 'claude-free' ? 'Claude Code on Free LLM API' : req.reviewer === 'codex' ? 'Codex' : req.reviewer === 'gemini' ? 'Gemini CLI' : getSettings().llm.model || 'Your model'
+      const name = req.reviewer === 'claude' ? 'Claude Code' : req.reviewer === 'claude-local' ? `Claude Code on ${getSettings().llm.model || 'your model'}` : req.reviewer === 'codex' ? 'Codex' : req.reviewer === 'gemini' ? 'Gemini CLI' : getSettings().llm.model || 'Your model'
       const deepLabel = req.deep ? (req.deep.engine === 'both' ? 'Deep audit: Cloudflare security audit and Claude Code security review' : `Deep audit: ${ENGINE_NAME[req.deep.engine]}`) : ''
       const ai = step({ id: 'ai', label: req.deep ? `${deepLabel}, run by ${name}` : `${name} reviews the code and checks the findings`, status: 'running', startedAt: new Date().toISOString() })
       const t = Date.now()
@@ -248,7 +248,7 @@ async function runReview(id: string, req: ReviewRequest): Promise<void> {
         const prompt = reviewPrompt(info.title, req.focus, req.depth, findings.filter((f) => f.category !== 'dependency'))
         let res: AiResult
         const beat = (): void => set(ai, { detail: `Reading… ${Math.round((Date.now() - t) / 60000)} min` })
-        if (req.deep && (req.reviewer === 'claude' || req.reviewer === 'claude-local' || req.reviewer === 'claude-free')) {
+        if (req.deep && (req.reviewer === 'claude' || req.reviewer === 'claude-local')) {
           const st = getSettings()
           const deep = await deepAuditStep({
             workDir: join(dir, 'deep-audit'),
@@ -256,7 +256,7 @@ async function runReview(id: string, req: ReviewRequest): Promise<void> {
             name: info.title,
             engine: req.deep.engine,
             reviewer: req.reviewer,
-            local: req.reviewer === 'claude-local' ? chosenLocal() : req.reviewer === 'claude-free' ? freeServer() : undefined,
+            local: req.reviewer === 'claude-local' ? chosenLocal() : undefined,
             onChild: (c) => r.children.add(c),
             onStatus: (text) => set(ai, { detail: text })
           })
@@ -265,7 +265,7 @@ async function runReview(id: string, req: ReviewRequest): Promise<void> {
           res = deep
           for (const p of deep.problems) log('warn', `Deep audit: ${p}`, id)
         }
-        else if (req.reviewer === 'claude' || req.reviewer === 'claude-local' || req.reviewer === 'claude-free') {
+        else if (req.reviewer === 'claude' || req.reviewer === 'claude-local') {
           // A normal Claude Code session with a known id, so you can continue the conversation later.
           info.claudeSession = randomUUID()
           saveSession(info)
@@ -276,7 +276,7 @@ async function runReview(id: string, req: ReviewRequest): Promise<void> {
           info.skills = chosen.names
           saveSession(info)
           const settingsPath = writeClaudeSettings(dir)
-          res = await reviewWithClaude(root, prompt, req.depth, (c) => r.children.add(c), beat, { id: info.claudeSession, name: `MacSec review: ${info.title}`.slice(0, 80) }, req.reviewer === 'claude-local' ? chosenLocal() : req.reviewer === 'claude-free' ? freeServer() : undefined, req.reviewer === 'claude-free', chosen.args, settingsPath)
+          res = await reviewWithClaude(root, prompt, req.depth, (c) => r.children.add(c), beat, { id: info.claudeSession, name: `MacSec review: ${info.title}`.slice(0, 80) }, req.reviewer === 'claude-local' ? chosenLocal() : undefined, chosen.args, settingsPath)
         }
         else if (req.reviewer === 'gemini') res = await reviewWithGemini(root, prompt, req.depth, (c) => r.children.add(c), beat)
         else if (req.reviewer === 'codex') res = await reviewWithCodex(root, prompt, req.depth, join(raw, 'codex-last.md'), (c) => r.children.add(c), beat)
@@ -299,6 +299,17 @@ async function runReview(id: string, req: ReviewRequest): Promise<void> {
       } catch (e) {
         set(ai, { status: r.cancelled ? 'skipped' : 'failed', ms: Date.now() - t, detail: (e as Error).message.slice(0, 300) })
         log('error', `AI review: ${(e as Error).message}`, id)
+      }
+    }
+
+    // 4. A separate reviewer tries to disprove the serious ones. Its answer is kept beside each finding; it changes no rating.
+    if (req.reviewer === 'claude' && getSettings().disprove !== false && !r.cancelled) {
+      const todo = toDisprove(findings)
+      if (todo.length) {
+        const st = step({ id: 'disprove', label: 'A second reviewer tries to disprove the serious findings', status: 'running', startedAt: new Date().toISOString() })
+        const t = Date.now()
+        const n = await disproveAll(root, todo, (c) => r.children.add(c), (done) => set(st, { detail: `${done} of ${todo.length} checked`, progress: Math.round((done / todo.length) * 100) }), () => r.cancelled)
+        set(st, { status: r.cancelled ? 'skipped' : n.failed === todo.length ? 'failed' : 'done', progress: 100, ms: Date.now() - t, detail: `${n.seconded} agreed, ${n.refuted} doubted, ${n.uncertain} not settled${n.failed ? `, ${n.failed} could not be asked` : ''}` })
       }
     }
 

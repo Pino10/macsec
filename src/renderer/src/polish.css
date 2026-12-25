@@ -14,3 +14,37 @@
 .flow-go { bottom: -42px; margin-bottom: 0; }
 .input:focus, select:focus, textarea:focus { border-color: var(--ion); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: 0.01ms !important; } }
+
+/* 1.49.0: the attack path picture, the second reviewer, fix and prove */
+.ap { margin: 14px 0 0; }
+.ap-row { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; row-gap: 12px; }
+.ap-step { display: flex; align-items: stretch; flex: 1 1 210px; min-width: 0; }
+.ap-node { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; flex: 1; min-width: 0; padding: 14px; border-radius: 14px; border: 1px solid var(--line-strong, var(--line)); background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); font: inherit; text-align: left; }
+button.ap-node { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+button.ap-node:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.ap-node strong { font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.ap-node span:not(.sev) { font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+li.ap-end { flex: 0 1 150px; }
+.ap-end > svg { color: var(--ink-3); }
+.ap-link { display: grid; place-items: center; flex: none; width: 34px; color: var(--ink-3); }
+.ap-link[data-broken='true'] { color: var(--accent); }
+.ap-step[data-cut='true'] .ap-node { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 34px -6px color-mix(in srgb, var(--accent) 70%, transparent); }
+.ap-step[data-after='true'] .ap-node { border-style: dashed; }
+.ap-step[data-after='true'] .ap-node > * { opacity: 0.62; }
+.ap-node em { display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-size: 12px; font-weight: 600; color: var(--accent); }
+.ap figcaption { display: flex; gap: 11px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.ap figcaption svg { flex: none; margin-top: 1px; color: var(--accent); }
+.ap figcaption b { display: block; font-size: 13px; }
+.ap figcaption span { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.op2 { --tone: var(--ink-3); display: grid; gap: 3px; margin: 0 0 10px; padding: 11px 13px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--tone) 38%, transparent); background: color-mix(in srgb, var(--tone) 9%, transparent); }
+.op2[data-v='seconded'] { --tone: var(--ok); }
+.op2[data-v='refuted'] { --tone: var(--warn); }
+.op2 strong { font-size: 13px; }
+.op2 span { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.patch-box .op2 { margin: 0; }
+/* The result header: the name keeps its own line of text, and the buttons move below it when there is no room. */
+.session-head { display: flex; flex-wrap: wrap; row-gap: 14px; }
+.session-head > div:first-child { flex: 1 1 420px; }
+.session-head > div:first-child .hint { overflow-wrap: anywhere; }
+.session-head > div:first-child > :first-child { flex: none; }
+.session-head > .end { flex-wrap: wrap; }

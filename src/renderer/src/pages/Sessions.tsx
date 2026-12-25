@@ -9,6 +9,7 @@ import { verificationOf, VERIFICATION_TEXT, asvsOf } from '@shared/verification'
 import { ArrowLeft, Bot, Check, ChevronRight, Copy, CircleStop, ExternalLink, FileDown, FileSearch, FolderOpen, Search, Sparkles, Trash2, XCircle, RefreshCw, Pause, Play, Ticket, Bug, RotateCcw, FileText, Globe } from 'lucide-react'
 import { SEVERITIES, type Finding, type FindingCategory, type SearchHit, type SessionDetail, type SessionInfo, type Severity, type SessionCompare, type VhostHit, type PatchRecord, type Reviewer } from '@shared/types'
 import { useApp } from '../store'
+import AttackPath from '../components/AttackPath'
 import Markdown from '../components/Markdown'
 import { SessionMasvs, SessionOwasp } from '../components/OwaspList'
 import { ReconPages } from '../components/ReconPages'
@@ -18,7 +19,7 @@ import ReviewDesk from '../components/ReviewDesk'
 import { FixDiff, LeakHelp } from '../components/FixHelp'
 import { CodeView, Counts, Empty, KindIcon, PageHead, Sev, Spectrum, StepIcon, ago, duration, kindName } from '../ui'
 
-const reviewerName = (s: SessionInfo): string => ({ claude: 'Claude Code', 'claude-local': 'Claude Code on your model', 'claude-free': 'Claude Code on Free LLM API', codex: 'Codex', gemini: 'Gemini CLI', model: 'Your model', none: 'No AI' } as const)[s.reviewer ?? 'none'] ?? 'No AI'
+const reviewerName = (s: SessionInfo): string => ({ claude: 'Claude Code', 'claude-local': 'Claude Code on your model', codex: 'Codex', gemini: 'Gemini CLI', model: 'Your model', none: 'No AI' } as const)[s.reviewer ?? 'none'] ?? 'No AI'
 
 export default function Sessions(): React.JSX.Element {
   const { sessions, openSession, showSession } = useApp()
@@ -545,6 +546,8 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
                   <Sev s={f.severity} />
                   <span className="t">{f.title}</span>
                   {f.exploit ? <ExploitTag f={f} compact /> : f.confidence === 'possible' && <span className="tag tag-warn" style={{ flex: 'none' }}>Possible</span>}
+                  {f.secondOpinion?.verdict === 'refuted' && <span className="tag tag-warn" style={{ flex: 'none' }} title="A second reviewer thinks this is a false alarm. Open it to see why.">Doubted</span>}
+                  {f.secondOpinion?.verdict === 'seconded' && <span className="tag tag-ok" style={{ flex: 'none' }} title="A second reviewer tried to disprove this and could not.">Agreed twice</span>}
                   <span className="w">{f.file ? `${f.file}${f.line ? `:${f.line}` : ''}` : (f.advisory ?? f.tool)}</span>
                 </button>
               ))}
@@ -605,9 +608,10 @@ function Detail({ f, id, canOpen, canFix, from, onChange }: { f: Finding; id: st
         </div>
       )}
       {f.secondOpinion && (
-        <p className="hint" style={{ margin: '0 0 8px' }}>
-          Second opinion ({f.secondOpinion.by}, {new Date(f.secondOpinion.at).toLocaleDateString()}): <strong>{f.secondOpinion.verdict}</strong>. {f.secondOpinion.reason}
-        </p>
+        <div className="op2" data-v={f.secondOpinion.verdict}>
+          <strong>{f.secondOpinion.verdict === 'refuted' ? 'A second reviewer thinks this is a false alarm' : f.secondOpinion.verdict === 'seconded' ? 'A second reviewer tried to disprove this and could not' : 'A second reviewer could not settle this'}</strong>
+          <span>{f.secondOpinion.reason}</span>
+        </div>
       )}
       {!f.secondOpinion && canOpen && f.severity !== 'info' && !f.triage && (
         <button
@@ -644,7 +648,7 @@ function Detail({ f, id, canOpen, canFix, from, onChange }: { f: Finding; id: st
                 }
               }}
             >
-              <Sparkles size={13} /> {patching ? 'Preparing a patch in a scratch copy…' : 'Prepare a fix in a scratch copy'}
+              <Sparkles size={13} /> {patching ? 'Fixing a copy, then checking the problem is gone…' : 'Fix and prove'}
             </button>
           )}
           {patch && (
@@ -654,6 +658,15 @@ function Detail({ f, id, canOpen, canFix, from, onChange }: { f: Finding; id: st
                 {patch.tests.ran ? ` Tests: ${patch.tests.passed ? 'passed' : 'failed'} (${patch.tests.command}).` : ' No test command found, so this cannot be applied.'}
               </div>
               {patch.error && <div className="hint" style={{ color: 'var(--warn)' }}>{patch.error}</div>}
+              {patch.proof && (
+                <div className="op2" data-v={patch.proof.state === 'gone' ? 'seconded' : patch.proof.state === 'still' ? 'refuted' : 'uncertain'}>
+                  <strong>{patch.proof.state === 'gone' ? 'The problem is gone' : patch.proof.state === 'still' ? 'The problem is still there' : 'Not proved either way'}</strong>
+                  <span>
+                    {patch.proof.detail} Checked with {patch.proof.how}.
+                  </span>
+                  {patch.proof.added.length > 0 && <span>The fix brought in something new: {patch.proof.added.slice(0, 3).join('; ')}.</span>}
+                </div>
+              )}
               {!!patch.diff && <pre className="patch-diff">{patch.diff.slice(0, 20000)}</pre>}
               {patch.tests.output && <details><summary className="hint">Test output</summary><pre className="patch-diff">{patch.tests.output.slice(-4000)}</pre></details>}
               {!patch.applied ? (
@@ -661,7 +674,7 @@ function Detail({ f, id, canOpen, canFix, from, onChange }: { f: Finding; id: st
                   <input className="input mono" style={{ width: 260, height: 32 }} placeholder={`Type APPLY ${patch.id}`} value={phrase} onChange={(e) => setPhrase(e.target.value)} aria-label="Confirmation phrase" />
                   <button
                     className="btn btn-sm btn-primary"
-                    disabled={!patch.tests.passed || phrase !== `APPLY ${patch.id}`}
+                    disabled={!patch.tests.passed || patch.proof?.state === 'still' || phrase !== `APPLY ${patch.id}`}
                     onClick={async () => {
                       try {
                         setPatch(await api.invoke('patches:apply', patch.id, phrase))
@@ -866,20 +879,7 @@ function AttackPaths({ detail, onPick }: { detail: SessionDetail; onPick: (findi
             <span className="hint">made of {c.members.length} findings</span>
           </div>
           <p style={{ margin: '8px 0 0', color: 'var(--ink-2)' }}>{c.story}</p>
-          {c.impact ? <p className="hint" style={{ marginTop: 4 }}>If someone used it: {c.impact}</p> : null}
-          {c.breakAt ? (
-            <div className="fix" style={{ marginTop: 10 }}>
-              <b>Break it here:</b> {c.breakAt.title}
-              <div className="hint" style={{ marginTop: 2 }}>{c.breakAt.fix}</div>
-            </div>
-          ) : null}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-            {c.members.map((m) => (
-              <button key={m.id} className="btn btn-sm" onClick={() => onPick(m.id)} data-tip="Open this finding">
-                <Sev s={m.severity} /> {m.title.length > 60 ? `${m.title.slice(0, 60)}…` : m.title}
-              </button>
-            ))}
-          </div>
+          <AttackPath chain={c} onPick={onPick} />
         </section>
       ))}
     </div>

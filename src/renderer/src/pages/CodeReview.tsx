@@ -63,7 +63,7 @@ export default function CodeReview(): React.JSX.Element {
   const applyProfile = (o: Record<string, unknown>): void => {
     if (o.depth === 'quick' || o.depth === 'standard' || o.depth === 'deep') setDepth(o.depth)
     if (o.focus === 'security' || o.focus === 'bugs' || o.focus === 'all') setFocus(o.focus)
-    if (o.reviewer === 'none' || o.reviewer === 'claude' || o.reviewer === 'claude-local' || o.reviewer === 'claude-free' || o.reviewer === 'codex' || o.reviewer === 'gemini' || o.reviewer === 'model') setReviewer(o.reviewer)
+    if (o.reviewer === 'none' || o.reviewer === 'claude' || o.reviewer === 'claude-local' || o.reviewer === 'codex' || o.reviewer === 'gemini' || o.reviewer === 'model') setReviewer(o.reviewer)
     if (Array.isArray(o.skip)) setSkip(o.skip.filter((x): x is string => typeof x === 'string'))
     setSkipHistory(o.skipHistory === true)
   }
