@@ -5,7 +5,7 @@
  */
 import { assetUrl, latestTagFromWeb, ownNotes, releasesWithFallback } from './seckit/ghapi'
 import { app } from 'electron'
-import { execFile } from 'child_process'
+import { execFile, spawn } from 'child_process'
 import { existsSync, mkdtempSync, renameSync, rmSync } from 'fs'
 import { tmpdir } from 'os'
 import { dirname, join, resolve } from 'path'
@@ -46,6 +46,16 @@ export function pickUpdate(releases: Release[], current: string, arch = dmgArch(
   // Without a checksum list and its signature the download cannot be verified, so it is not offered.
   if (!dmg || !sums || !sig) return null
   return { info: { version, current, notes: ownNotes(best.body), publishedAt: best.published_at, url: best.html_url }, dmg: dmg.browser_download_url, sums: sums.browser_download_url, sig: sig.browser_download_url }
+}
+
+/**
+ * Opens the new app the way the Dock does, once this one has closed. Electron's own relaunch starts it
+ * from the bundle that was just replaced, and on a real Mac the new window then stayed empty.
+ * The process id and the path are arguments, never part of the script.
+ */
+export const REOPEN = 'i=0; while kill -0 "$1" 2>/dev/null && [ $i -lt 150 ]; do sleep 0.2; i=$((i+1)); done; exec /usr/bin/open "$2"'
+function reopenAfterQuit(bundle: string): void {
+  spawn('/bin/sh', ['-c', REOPEN, 'macsec-reopen', String(process.pid), bundle], { detached: true, stdio: 'ignore', cwd: '/' }).unref()
 }
 
 function run(cmd: string, args: string[]): Promise<string> {
@@ -168,6 +178,6 @@ export async function installUpdate(update: (pct: number | null, label?: string)
     rmSync(file, { force: true })
   }
   update(100, 'Restarting')
-  app.relaunch()
+  reopenAfterQuit(bundle)
   app.quit()
 }
