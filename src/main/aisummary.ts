@@ -10,7 +10,7 @@ import { parseAiOutput, type Verdict } from './aireview'
 import { pluginArgs } from './skills'
 import { methodText } from './bountyskills'
 import { knowledgeBlock } from './knowledge'
-import { localModelEnv } from './seckit/reviewers'
+import { localModelEnv, checkReviewClaude, restrictedArgs } from './seckit/reviewers'
 import { modelArgs, type JobKind } from './seckit/modelplan'
 import { getSettings } from './settings'
 import type { Op } from './engine'
@@ -66,6 +66,8 @@ export async function askAi(reviewer: Reviewer, prompt: string, op: Op, cwd: str
     const cli = reviewer === 'codex' ? 'codex' : reviewer === 'gemini' ? 'gemini' : 'claude'
     const bin = findCli(cli)
     if (!bin) throw new Error(`${reviewer === 'codex' ? 'Codex' : reviewer === 'gemini' ? 'Gemini CLI' : 'Claude Code'} is not installed. Set it up on Tools.`)
+    if (cli === 'claude') checkReviewClaude(bin, agentEnv())
+    const skills = cli === 'claude' ? pluginArgs() : []
     const st = getSettings()
     const localEnv = reviewer === 'claude-local' ? localModelEnv(chosenLocal()) : {}
     // The AI only reads the findings in the prompt: no tools, no session saved.
@@ -74,7 +76,7 @@ export async function askAi(reviewer: Reviewer, prompt: string, op: Op, cwd: str
         ? ['exec', '--sandbox', 'read-only', '--skip-git-repo-check', '--color', 'never', prompt]
         : reviewer === 'gemini'
           ? ['-p', prompt, '--approval-mode', 'plan', '--skip-trust', '--output-format', 'text']
-          : ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--disallowedTools', 'Bash,Edit,Write,WebFetch,WebSearch,NotebookEdit', '--no-session-persistence', ...(reviewer === 'claude-local' ? ['--model', st.llm.model] : modelArgs(job, st.claudeModels)), ...pluginArgs()]
+          : ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', ...restrictedArgs(skills), '--disallowedTools', 'Bash,Edit,Write,WebFetch,WebSearch,NotebookEdit', '--no-session-persistence', ...(reviewer === 'claude-local' ? ['--model', st.llm.model] : modelArgs(job, st.claudeModels)), ...skills]
     text = await new Promise<string>((resolve, reject) => {
       const child = spawn(bin, args, { cwd, env: { ...agentEnv(), ...localEnv }, stdio: ['ignore', 'pipe', 'pipe'] })
       op.children.add(child)

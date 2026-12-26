@@ -9,6 +9,7 @@
  *   gemini        Google's Gemini CLI, in plan mode (it reads, it cannot change files or run commands).
  *   coderabbit    CodeRabbit's CLI: an independent second opinion on the changes in a Git project.
  */
+import { execFileSync } from 'child_process'
 import { randomUUID } from 'crypto'
 
 export type ReviewerId = 'claude' | 'claude-local' | 'codex' | 'gemini' | 'coderabbit'
@@ -29,6 +30,34 @@ export interface ReviewerRun {
   session?: string
   /** CodeRabbit reviews changes, not a whole folder. */
   needsGit?: boolean
+}
+
+/** The first Claude Code whose restricted mode MacSec relies on. */
+export const CLAUDE_REVIEW_MIN = '2.1.358'
+
+/**
+ * Code you did not write must never load its own Claude settings or hooks. Restricted mode does that
+ * and keeps the file tools inside the project, the --add-dir folders and the skill folders given here.
+ */
+export function restrictedArgs(plugins: string[] = []): string[] {
+  return ['--restricted', ...plugins.flatMap((a, i) => (plugins[i - 1] === '--plugin-dir' ? ['--add-dir', a] : []))]
+}
+
+/** Stops before an older Claude Code runs. One that will not say its version is left to refuse the option itself. */
+export function checkReviewClaude(bin: string, env: NodeJS.ProcessEnv = process.env): void {
+  let version: RegExpExecArray | null = null
+  try {
+    version = /(\d+)\.(\d+)\.(\d+)/.exec(execFileSync(bin, ['--version'], { timeout: 20_000, env, stdio: ['ignore', 'pipe', 'ignore'] }).toString())
+  } catch {
+    return
+  }
+  if (!version) return
+  const want = CLAUDE_REVIEW_MIN.split('.').map(Number)
+  for (let i = 0; i < 3; i++) {
+    const have = Number(version[i + 1])
+    if (have > want[i]) return
+    if (have < want[i]) throw new Error(`MacSec needs Claude Code ${CLAUDE_REVIEW_MIN} or newer, so a project you review cannot load its own settings. You have ${version[0]}: update Claude Code, then try again.`)
+  }
 }
 
 export const REVIEWER_NAMES: Record<ReviewerId, string> = {
@@ -74,7 +103,7 @@ export function reviewerRun(id: ReviewerId, bin: string, prompt: string, o: { pl
     return {
       bin,
       session,
-      args: ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--allowedTools', 'Read,Grep,Glob,Skill', '--disallowedTools', 'Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch', '--session-id', session, ...(o.name ? ['--name', o.name.slice(0, 80)] : []), ...(viaServer ? ['--model', viaServer.model] : (o.model ?? [])), ...plugins],
+      args: ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', ...restrictedArgs(plugins), '--allowedTools', 'Read,Grep,Glob,Skill', '--disallowedTools', 'Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch', '--session-id', session, ...(o.name ? ['--name', o.name.slice(0, 80)] : []), ...(viaServer ? ['--model', viaServer.model] : (o.model ?? [])), ...plugins],
       env: viaServer ? localModelEnv(viaServer) : {}
     }
   }
@@ -85,6 +114,7 @@ export function reviewerRun(id: ReviewerId, bin: string, prompt: string, o: { pl
 
 /** Claude Code's error text, in words a person can act on. */
 export function explainFailure(id: ReviewerId, err: string): string {
+  if (/unknown option.*--restricted/i.test(err)) return `Update Claude Code to ${CLAUDE_REVIEW_MIN} or newer, so a project you review cannot load its own settings.`
   if (id === 'claude-local' && /ECONNREFUSED|connect|fetch failed|404/i.test(err)) return 'Claude Code could not reach your model. In LM Studio, load the model and start the server (Developer, Start server), then try again. LM Studio 0.4.1 or newer is needed.'
   if (id === 'claude-local' && /context|too long|maximum/i.test(err)) return 'The model’s context window is too small for Claude Code. In LM Studio, load it with a context length of 32,000 tokens or more.'
   if (/log ?in|auth|credential|api key|401/i.test(err)) return `${REVIEWER_NAMES[id]} is not signed in. Open it once in Terminal and sign in, then try again.`

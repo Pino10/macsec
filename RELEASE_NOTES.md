@@ -1,3 +1,8 @@
+## 1.49.4: reviewed projects cannot load their own settings
+
+- **Claude Code now runs in restricted mode.** A project you review can no longer bring its own Claude settings or hooks into the review. This needs Claude Code 2.1.358 or newer, and MacSec tells you if yours is older.
+- Restricted mode also ignores your own Claude settings files. If you sign Claude Code in through a setting in those files, sign in with `claude` in Terminal instead.
+
 ## 1.49.3: safety net after updates
 
 - **If the window does not start, MacSec opens itself again, once.** On a real Mac the window was stopped within a second after an update. Opened normally it always works, so that is what MacSec now does by itself.

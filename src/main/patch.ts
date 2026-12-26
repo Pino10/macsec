@@ -5,12 +5,13 @@
  * tests, and never touch the project. apply: only with the exact phrase and only when the tests
  * passed; a reverse copy is kept for one-click rollback. Nothing here runs a shell on user text.
  */
+import { checkReviewClaude } from './seckit/reviewers'
 import { execFile } from 'child_process'
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { randomUUID } from 'crypto'
 import type { Finding, PatchRecord, SessionDetail } from '../shared/types'
-import { findCli } from './agents'
+import { agentEnv, findCli } from './agents'
 import { runCli } from './aireview'
 import { readSession, sessionDetail } from './sessions'
 import { dirs } from './paths'
@@ -137,8 +138,9 @@ export async function proposePatch(sessionId: string, findingId: string, deps: P
   else {
     const bin = findCli('claude')
     if (!bin) throw new Error('Claude Code is not installed. Set it up on Tools, or apply a patch by hand.')
+    checkReviewClaude(bin, agentEnv())
     const settings = SETTINGS(dir)
-    const r = await runCli(bin, ['-p', prompt(f), '--permission-mode', 'acceptEdits', '--allowedTools', 'Read,Edit,Write', '--strict-mcp-config', ...modelArgs('review', getSettings().claudeModels), ...(settings ? ['--settings', settings] : [])], scratch, () => {}, 10 * 60_000, () => {})
+    const r = await runCli(bin, ['-p', prompt(f), '--permission-mode', 'acceptEdits', '--allowedTools', 'Read,Edit,Write', '--strict-mcp-config', '--restricted', ...modelArgs('review', getSettings().claudeModels), ...(settings ? ['--settings', settings] : [])], scratch, () => {}, 10 * 60_000, () => {})
     said = r.out
     if (r.code !== 0) throw new Error(`The AI stopped without a patch. ${r.err.trim().split('\n').slice(-2).join(' ')}`.trim())
   }

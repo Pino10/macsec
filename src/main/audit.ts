@@ -7,6 +7,7 @@
  *   Change review    Claude Code's own /security-review of the changes on the current branch
  *   Cloud account    and Server: see infraaudit.ts. Mobile app: see mobilescan.ts.
  */
+import { checkReviewClaude, restrictedArgs } from './seckit/reviewers'
 import { spawn } from 'child_process'
 import { randomUUID } from 'crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'fs'
@@ -145,8 +146,10 @@ async function changes(id: string, path: string): Promise<void> {
     await s.run(st, async (note, line) => {
       const bin = findCli('claude')
       if (!bin) throw new Error('Claude Code’s command line tool is not installed. Set it up on Tools.')
+      checkReviewClaude(bin, agentEnv())
       s.info.claudeSession = randomUUID()
-      const args = ['-p', '/security-review', '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--allowedTools', 'Read,Grep,Glob,Skill,Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*)', '--session-id', s.info.claudeSession, '--name', `MacSec change review: ${path.split('/').pop()}`, ...pluginArgs()]
+      const skills = pluginArgs()
+      const args = ['-p', '/security-review', '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', ...restrictedArgs(skills), '--tools', 'Read,Grep,Glob,Skill,Bash', '--allowedTools', 'Read,Grep,Glob,Skill,Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*)', '--session-id', s.info.claudeSession, '--name', `MacSec change review: ${path.split('/').pop()}`, ...skills]
       const text = await new Promise<string>((resolve, reject) => {
         const child = spawn(bin, args, { cwd: path, env: agentEnv(), stdio: ['ignore', 'pipe', 'pipe'] })
         op.children.add(child)

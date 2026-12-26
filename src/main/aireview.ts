@@ -14,7 +14,7 @@ import { join } from 'path'
 import type { Finding, ReviewDepth, ReviewFocus, Severity } from '../shared/types'
 import { agentEnv, findCli } from './agents'
 import { pluginArgs } from './skills'
-import { explainFailure, localModelEnv, type LocalModel } from './seckit/reviewers'
+import { explainFailure, localModelEnv, type LocalModel, checkReviewClaude, restrictedArgs } from './seckit/reviewers'
 import { skillText } from './seckit/skills'
 import { chatWithLlm } from './models'
 import { modelArgs } from './seckit/modelplan'
@@ -205,12 +205,14 @@ export async function reviewWithClaude(root: string, prompt: string, depth: Revi
     const ctx = await ensureLmContext(local.baseUrl, local.model, local.token)
     if (!ctx.ok) throw new Error(ctx.note)
   }
-  const base = ['-p', prompt + method, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--allowedTools', 'Read,Grep,Glob,Skill', ...(settings ? ['--settings', settings] : []), ...(local ? ['--model', local.model] : modelArgs(depth === 'deep' ? 'deep' : 'review', getSettings().claudeModels)), ...(plugins ?? pluginArgs())]
+  const skills = plugins ?? pluginArgs()
+  checkReviewClaude(bin, agentEnv())
+  const base = ['-p', prompt + method, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--allowedTools', 'Read,Grep,Glob,Skill', ...(settings ? ['--settings', settings] : []), ...(local ? ['--model', local.model] : modelArgs(depth === 'deep' ? 'deep' : 'review', getSettings().claudeModels)), ...restrictedArgs(skills), ...skills]
   const keep = session ? ['--session-id', session.id, '--name', session.name] : ['--no-session-persistence']
   let r = await runCli(bin, [...base, ...keep], root, onChild, (local ? 2 : 1) * TIMEOUT[depth] * 60_000, onActivity, env)
   if (local && r.code !== 0) throw new Error(explainFailure('claude-local', r.err))
   // Older Claude Code versions: without the newer options.
-  if (r.code !== 0 && /unknown option/i.test(r.err)) r = await runCli(bin, ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--allowedTools', 'Read,Grep,Glob'], root, onChild, TIMEOUT[depth] * 60_000, onActivity)
+  if (r.code !== 0 && /unknown option/i.test(r.err)) r = await runCli(bin, ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--restricted', '--allowedTools', 'Read,Grep,Glob'], root, onChild, TIMEOUT[depth] * 60_000, onActivity)
   // In a real run Claude read everything and then ended without a word. The same conversation is asked once to finish.
   if (session && worthAsking(r)) {
     const again = await runCli(bin, ['-p', FINISH, ...base.slice(2), '--resume', session.id], root, onChild, 15 * 60_000, onActivity, env)
