@@ -135,6 +135,8 @@ export function deepClaudeArgs(o: { prompt: string; outDir: string; root: string
       o.prompt,
       '--output-format',
       'text',
+      '--strict-mcp-config',
+      '--restricted',
       '--allowedTools',
       allow.join(','),
       '--disallowedTools',

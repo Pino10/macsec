@@ -10,13 +10,13 @@ import { existsSync, mkdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 import type { ChildProcess } from 'child_process'
 import type { DeepEngine, Finding } from '../shared/types'
-import { findCli } from './agents'
+import { agentEnv, findCli } from './agents'
 import { runCli, type AiResult } from './aireview'
 import { dirs } from './paths'
 import { fid } from './scanners/parse'
 import { ensureLmContext } from './seckit/lmstudio'
 import { changedFiles, checkCitations, deepClaudeArgs, deepFindingsFromJson, deepMarkdown, deepPlan, deepPrompt, engineList, readDeepResults, treeSignature, type DeepFinding, type DeepPlanLine, type DeepResult, type DeepReviewer } from './seckit/deepaudit'
-import { explainFailure, localModelEnv, type LocalModel } from './seckit/reviewers'
+import { explainFailure, localModelEnv, type LocalModel, checkReviewClaude } from './seckit/reviewers'
 import { installPack, packFile, packPluginDir, packState } from './seckit/skillpacks'
 
 export const packsRoot = (): string => join(dirs.tools(), 'skill-packs')
@@ -76,6 +76,7 @@ export async function deepAuditStep(o: {
 }): Promise<AiResult & { problems: string[]; counts: DeepResult['counts']; session: string }> {
   const bin = findCli('claude')
   if (!bin) throw new Error('Claude Code’s command line tool is not installed (the Claude desktop app is separate). Install it on the Tools page.')
+  checkReviewClaude(bin, agentEnv())
   const engines = engineList(o.engine)
   for (const e of engines) {
     if (!packPluginDir(packsRoot(), ENGINE_PACK[e])) {

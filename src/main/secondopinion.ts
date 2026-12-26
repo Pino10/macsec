@@ -4,11 +4,12 @@
  * cannot simply agree. It may open other files of the same project to follow the code (read-only):
  * with the excerpt alone it could settle nothing in a real review. Its answer is stored beside the finding; it never changes the confidence.
  */
+import { checkReviewClaude } from './seckit/reviewers'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import type { ChildProcess } from 'child_process'
 import type { Finding, SessionDetail } from '../shared/types'
-import { findCli } from './agents'
+import { agentEnv, findCli } from './agents'
 import { runCli } from './aireview'
 import { modelArgs } from './seckit/modelplan'
 import { getSettings } from './settings'
@@ -97,8 +98,9 @@ export async function askFresh(cwd: string, prompt: string, onChild: (c: ChildPr
   if (!bin) throw new Error('Claude Code’s command line tool is not installed. Set it up on Tools, or use another reviewer for the review itself.')
   const work = join(dirs.config(), 'second-opinion')
   mkdirSync(work, { recursive: true, mode: 0o700 })
+  checkReviewClaude(bin, agentEnv())
   const settings = SETTINGS(work)
-  const r = await runCli(bin, ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--allowedTools', 'Read,Grep,Glob', '--no-session-persistence', ...modelArgs('deep', getSettings().claudeModels), ...(settings ? ['--settings', settings] : [])], cwd, onChild, 8 * 60_000, () => {})
+  const r = await runCli(bin, ['-p', prompt, '--output-format', 'text', '--permission-mode', 'plan', '--strict-mcp-config', '--restricted', '--allowedTools', 'Read,Grep,Glob', '--no-session-persistence', ...modelArgs('deep', getSettings().claudeModels), ...(settings ? ['--settings', settings] : [])], cwd, onChild, 8 * 60_000, () => {})
   if (r.code !== 0 || !r.out.trim()) {
     if (/log ?in|auth|credential|api key/i.test(r.err + r.out)) throw new Error('Claude Code is not signed in. Run claude once in Terminal to sign in.')
     throw new Error(`The second AI stopped without an answer. ${r.err.trim().split('\n').slice(-2).join(' ')}`.trim())

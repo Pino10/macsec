@@ -27,7 +27,7 @@ describe('a review that stops without a report', () => {
   const REPORT = '## Executive summary\\nFine.\\n```json\\n{"findings":[{"severity":"high","title":"Open door","file":"a.php","line":1}],"verdicts":[]}\\n```\\n'
   const run = async (body: string): Promise<{ res?: { findings: unknown[] }; err?: string; calls: string[] }> => {
     const d = mkdtempSync(join(tmpdir(), 'v66c-'))
-    writeFileSync(join(d, 'claude'), `#!/bin/bash\necho "$*" | tr '\\n' ' ' >> ${d}/calls; echo >> ${d}/calls\n${body}\n`)
+    writeFileSync(join(d, 'claude'), `#!/bin/bash\n[ "$1" = --version ] && exit 0\necho "$*" | tr '\\n' ' ' >> ${d}/calls; echo >> ${d}/calls\n${body}\n`)
     chmodSync(join(d, 'claude'), 0o755)
     vi.resetModules()
     vi.doMock('../src/main/agents', async (o) => ({ ...(await o<object>()), findCli: () => join(d, 'claude'), agentEnv: () => process.env }))
@@ -47,6 +47,7 @@ describe('a review that stops without a report', () => {
     expect(r.calls).toHaveLength(2)
     expect(r.calls[1]).toContain('--resume sess-1')
     expect(r.calls[1]).toContain('--permission-mode plan --strict-mcp-config')
+    expect(r.calls[1]).toContain('--restricted')
     expect(r.calls[1]).toContain('--allowedTools Read,Grep,Glob,Skill')
     expect(r.calls[1]).not.toContain('--session-id')
   })
