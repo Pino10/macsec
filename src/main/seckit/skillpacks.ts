@@ -9,7 +9,6 @@
  * Only the packs listed here can be installed, so a review never loads instructions from an
  * address someone typed in.
  */
-import { gitBin } from '../git'
 import { execFile } from 'child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
@@ -105,6 +104,15 @@ export const SKILL_PACKS: SkillPack[] = [
     about: 'Anthropic’s /security-review: a senior security engineer’s review of your changes that only reports high-confidence problems and filters out the usual false positives. Use it as /security-review in Claude Code too.',
     layout: 'commands',
     pick: ['security-review']
+  },
+  {
+    id: 'mayan',
+    name: 'Web security audit (Mayan)',
+    repo: 'mayanthacreates/web-security-skill',
+    license: 'MIT',
+    about: 'A black-box audit of a website that changes nothing, with a guide for each kind of site (shop, payments, health and bookings, SaaS, APIs, WordPress, privacy) and one table of severity, finding, proof, fix and why.',
+    layout: 'skills',
+    pick: ['web-security']
   }
 ]
 
@@ -161,7 +169,7 @@ export function packState(root: string, id: string): PackState {
 
 function git(args: string[], cwd: string): Promise<string> {
   return new Promise((resolve, reject) =>
-    execFile(gitBin(), args, { cwd, timeout: 180_000, maxBuffer: 8 * 1024 * 1024, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }, (err, out, errOut) => (err ? reject(new Error(String(errOut || err.message).trim().split('\n').pop())) : resolve(String(out).trim())))
+    execFile('git', args, { cwd, timeout: 180_000, maxBuffer: 8 * 1024 * 1024, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }, (err, out, errOut) => (err ? reject(new Error(String(errOut || err.message).trim().split('\n').pop())) : resolve(String(out).trim())))
   )
 }
 
