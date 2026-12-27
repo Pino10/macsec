@@ -78,7 +78,9 @@ export default function Coverage(): React.JSX.Element {
                               <CheckMark /> {ago(s.createdAt)} <ChevronRight size={12} />
                             </button>
                           ) : (
-                            <span className="hint" title="No finished check of this kind"><CircleDashed size={14} /> not tested</span>
+                            <button type="button" className="link" title={`Start a ${surface.label} check`} onClick={() => setPage(surface.page)} style={{ color: 'var(--ink-3)' }}>
+                              <CircleDashed size={14} /> not tested
+                            </button>
                           )}
                         </td>
                       )
