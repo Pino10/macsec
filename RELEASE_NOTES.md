@@ -1,3 +1,7 @@
+## 1.50.2: from coverage to action
+
+- **Untested coverage cells now launch the check.** Click a “not tested” cell in the Coverage grid and MacSec opens the relevant check page: Code review, Web scan, API security, Mobile apps, domain recon, AD review or special audits. Coverage is now a starting point, not just a chart.
+
 ## 1.50.1: the workbench does the work
 
 - **Quick access is back.** Workbench now has a Jump straight in row for Web scan, Code review, API security and Mobile apps. The cleaner rail stays, but the common jobs are one click away again.

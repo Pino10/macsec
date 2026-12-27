@@ -112,6 +112,7 @@ build and explain an attack path, so the history is worth reading in order.
 
 | Version | What it added | Notes |
 | --- | --- | --- |
+| 1.50.2 | Untested coverage cells now launch the right check | [1.50.2](RELEASE_NOTES.md#1502) |
 | 1.50.1 | Actionable findings, quick access and AI Autopilot on by default for web scans | [1.50.1](RELEASE_NOTES.md#1501) |
 | 1.50.0 | The research workbench: Workbench, Cases, Findings, Coverage, Mobile hub and Lab | [1.50.0](RELEASE_NOTES.md#1500) |
 | 1.42.1 | Runtime card refresh and the exact Docker error instead of a silent Off | [1.42.1](RELEASE_NOTES.md#1421) |
