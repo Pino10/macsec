@@ -116,6 +116,7 @@ build and explain an attack path, so the history is worth reading in order.
 
 | Version | What it added | Notes |
 | --- | --- | --- |
+| 1.53.0 | StrikeHound typography, sharper controls and link-first flow | [1.53.0](RELEASE_NOTES.md#1530) |
 | 1.52.0 | Intent-first Start: what do you want to test? | [1.52.0](RELEASE_NOTES.md#1520) |
 | 1.51.0 | FIELD TERMINAL: the complete quieter, private-lab visual redesign | [1.51.0](RELEASE_NOTES.md#1510) |
 | 1.50.3 | Shorter check flows: authorization next to target and early Start | [1.50.3](RELEASE_NOTES.md#1503) |

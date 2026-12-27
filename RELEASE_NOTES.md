@@ -1,3 +1,14 @@
+## 1.53.0: StrikeHound type, sharper controls
+
+- **The type system is now StrikeHound’s.** Outfit for display, Inter for body, JetBrains Mono for labels and machine text. The whole app follows it: headings, page labels, buttons, tables and cards.
+- **Buttons mirror the StrikeHound control language.** Dark outline buttons, solid white primary buttons, 9px radii, 600-weight labels, border-light hover, pressed scale (0.98), plain disabled state and a clear keyboard focus ring. Arrow buttons nudge their chevron on hover.
+- **Close controls are proper buttons.** Every close icon and icon button is now a 34px square with a hairline border, tinted panel fill, muted icon and a real hover/pressed state. Open/close disclosures use one chevron that rotates when opened.
+- **Premium hacker palette.** True-black and ink-green surfaces, luminous phosphor jade for signal and links, electric cyan for activity and a hot coral for alerts. White solid buttons stay restrained; colour marks what matters.
+- **Link-first Start.** The landing page now has a “Have a link already?” field. Paste a URL and it opens Web scan with the address pre-filled and the permission checkbox beside it. You still confirm permission before anything runs.
+- **Smarter after-results guidance.** The “What you got” summary now ends with a next step that fits the assessment: code → Fix with Claude Code; web → read proof and re-test; API → open the endpoint request; mobile → MASVS coverage and phone testing; recon → turn the live host into a web scan; audit → compare the child runs.
+- **The old font packages are gone.** Smaller bundle, no leftover Poppins/IBM Plex/Space Grotesk font data.
+
+Scanner and AI behaviour is unchanged.
 ## 1.52.0: clarify by intent
 
 The front door now asks the question every new user is actually asking: **what do you want to test?**
