@@ -14,6 +14,7 @@ export const GROUPS: { label: string | null; items: Item[] }[] = [
       { id: 'findings', label: 'Findings', icon: <ShieldHalf size={I} /> },
       { id: 'coverage', label: 'Coverage', icon: <Radar size={I} /> },
       { id: 'mobile', label: 'Mobile apps', icon: <Smartphone size={I} /> },
+      { id: 'lab', label: 'Lab', icon: <Wrench size={I} /> },
       { id: 'sessions', label: 'Runs', icon: <History size={I} /> },
       { id: 'assets', label: 'Assets', icon: <Boxes size={I} /> }
     ]

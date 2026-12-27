@@ -17,7 +17,7 @@ export interface Notice extends Toast {
   popup: boolean
 }
 
-export type Page = 'new' | 'overview' | 'cases' | 'findings' | 'coverage' | 'projects' | 'review' | 'web' | 'api' | 'mobile' | 'recon' | 'audit' | 'impact' | 'mac' | 'sessions' | 'assets' | 'tools' | 'logs' | 'safety' | 'settings' | 'updates' | 'plugins' | 'ad' | 'mobsf'
+export type Page = 'new' | 'overview' | 'cases' | 'findings' | 'coverage' | 'lab' | 'projects' | 'review' | 'web' | 'api' | 'mobile' | 'recon' | 'audit' | 'impact' | 'mac' | 'sessions' | 'assets' | 'tools' | 'logs' | 'safety' | 'settings' | 'updates' | 'plugins' | 'ad' | 'mobsf'
 
 interface AppCtx {
   page: Page

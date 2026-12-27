@@ -14,6 +14,7 @@ import Workbench from './pages/Workbench'
 import Findings from './pages/Findings'
 import Coverage from './pages/Coverage'
 import Cases from './pages/Cases'
+import Lab from './pages/Lab'
 import Projects from './pages/Projects'
 import CodeReview from './pages/CodeReview'
 import WebScan from './pages/WebScan'
@@ -145,6 +146,7 @@ function Shell(): React.JSX.Element {
               {page === 'findings' && <Findings />}
               {page === 'coverage' && <Coverage />}
               {page === 'cases' && <Cases />}
+              {page === 'lab' && <Lab />}
               {page === 'updates' && <Updates />}
               {page === 'projects' && <Projects />}
               {page === 'review' && <CodeReview />}
