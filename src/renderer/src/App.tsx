@@ -10,7 +10,7 @@ import NewTest from './pages/NewTest'
 import CommandPalette from './components/CommandPalette'
 import JobsBar from './components/JobsBar'
 import { overall } from './components/LiveRun'
-import Overview from './pages/Overview'
+import Workbench from './pages/Workbench'
 import Findings from './pages/Findings'
 import Coverage from './pages/Coverage'
 import Cases from './pages/Cases'
@@ -141,7 +141,7 @@ function Shell(): React.JSX.Element {
             <div className="page">
               <UpdateBar />
               {page === 'new' && <NewTest />}
-              {page === 'overview' && <Overview />}
+              {page === 'overview' && <Workbench />}
               {page === 'findings' && <Findings />}
               {page === 'coverage' && <Coverage />}
               {page === 'cases' && <Cases />}
