@@ -178,7 +178,7 @@ export function detectStack(root: string): StackTag[] {
   return [...t]
 }
 
-const ALWAYS_OWN = ['review-vectors', 'security-code-review', 'threat-model', 'injection-catalog', 'auth-session-review', 'business-logic-review', 'secrets-triage', 'dependency-triage', 'supply-chain-review', 'privacy-data-review', 'security-report']
+const ALWAYS_OWN = ['assessment-harness', 'web-assessment-harness', 'mobile-assessment-harness', 'review-vectors', 'security-code-review', 'threat-model', 'injection-catalog', 'auth-session-review', 'business-logic-review', 'secrets-triage', 'dependency-triage', 'supply-chain-review', 'privacy-data-review', 'security-report']
 /** The app's versions of Trail of Bits methods: used when Trail of Bits is not installed. */
 const OWN_LIKE_TOB: Record<string, string> = { 'audit-context': 'audit-context-building', 'entry-points': 'entry-point-analyzer', 'variant-analysis': 'variant-analysis', 'false-positive-check': 'fp-check', 'insecure-defaults': 'insecure-defaults', 'sharp-edges': 'sharp-edges' }
 const TOB_GENERAL = ['audit-context-building', 'entry-point-analyzer', 'variant-analysis', 'fp-check', 'insecure-defaults', 'sharp-edges', 'supply-chain-risk-auditor', 'vulnerability-triage-brocards']

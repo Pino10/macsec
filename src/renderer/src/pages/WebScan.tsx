@@ -80,6 +80,8 @@ export default function WebScan(): React.JSX.Element {
   const [autopilot, setAutopilot] = useState(true)
   const [headers, setHeaders] = useState('')
   const [captured, setCaptured] = useState<number | null>(null)
+  const [browsed, setBrowsed] = useState<string[]>([])
+  const [browsedRequests, setBrowsedRequests] = useState(0)
   const [cc, setCc] = useState<ConfirmOptions>(emptyConfirm())
   const [ccOk, setCcOk] = useState(false)
   const setC = (p: Partial<ConfirmOptions>): void => setCc((x) => ({ ...x, ...p }))
@@ -108,6 +110,8 @@ export default function WebScan(): React.JSX.Element {
     setCcOk(false)
     setHeaders('')
     setCaptured(null)
+    setBrowsed([])
+    setBrowsedRequests(0)
     setLogin('none')
   }, [host])
 
@@ -141,7 +145,7 @@ export default function WebScan(): React.JSX.Element {
 
   const startScan = async (): Promise<void> => {
     if (why) return
-    const s = await act('web', () => api.invoke('web:start', { target: where === 'local' ? { kind: 'local', name: site } : { kind: 'url', url: target }, mode, pacing, authorized: ok, headers: signedIn ? headers : undefined, confirm: ccOn ? cc : undefined, codePath: box === 'white' ? (where === 'local' ? `${settings?.wwwPath?.replace(/\/$/, '')}/${site}` : (code ?? undefined)) : undefined, checklist: checklist && aiOn, autopilot: autopilot && aiOn, reviewer }))
+    const s = await act('web', () => api.invoke('web:start', { target: where === 'local' ? { kind: 'local', name: site } : { kind: 'url', url: target }, mode, pacing, authorized: ok, headers: signedIn ? headers : undefined, confirm: ccOn ? cc : undefined, codePath: box === 'white' ? (where === 'local' ? `${settings?.wwwPath?.replace(/\/$/, '')}/${site}` : (code ?? undefined)) : undefined, checklist: checklist && aiOn, autopilot: autopilot && aiOn, reviewer, ...(signedIn && browsed.length ? { seedUrls: browsed } : {}) }))
     if (s) showSession(s.id)
   }
 
@@ -225,13 +229,15 @@ export default function WebScan(): React.JSX.Element {
                   if (r) {
                     setHeaders(r.cookie)
                     setCaptured(r.count)
-                    notify({ kind: 'info', text: `Signed in: ${r.count} cookies kept for this scan.` })
+                    setBrowsed(r.urls ?? [])
+                    setBrowsedRequests(r.requests ?? 0)
+                    notify({ kind: 'info', text: `Signed in: ${r.count} cookies kept and ${r.urls?.length ?? 0} page/API URLs captured for this scan.` })
                   } else notify({ kind: 'error', text: 'No login was saved. Sign in, then close the window.' })
                 }}
               >
                 <LogIn size={15} /> {busy.has('login') ? 'Waiting for you to sign in…' : captured ? 'Sign in again' : 'Open the sign-in window'}
               </button>
-              <span className="hint">{captured ? `Signed in, ${captured} cookies captured. They are never saved.` : 'Close the window when you are signed in.'}</span>
+              <span className="hint">{captured ? `Signed in: ${captured} cookies kept for this scan only. ${browsed.length ? `${browsed.length} page/API URLs captured from ${browsedRequests} requests; they will seed the scan.` : 'No page URLs were captured; the scan starts from the target.'}` : 'Browse the pages you want tested, then close the window when you are signed in.'}</span>
             </div>
           )}
           {login === 'paste' && <textarea className="input mono" rows={3} placeholder={'Cookie: laravel_session=…\nAuthorization: Bearer …'} value={headers} onChange={(e) => setHeaders(e.target.value)} aria-label="Request headers" />}

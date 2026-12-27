@@ -649,7 +649,7 @@ export interface Channels {
   'web:sites': { args: []; result: LocalSite[] }
   'web:start': { args: [WebScanRequest]; result: SessionInfo }
   'burp:open': { args: []; result: void }
-  'web:login': { args: [string]; result: { cookie: string; count: number } | null }
+  'web:login': { args: [string]; result: { cookie: string; count: number; urls: string[]; requests: number } | null }
   'audit:start': { args: [AuditRequest]; result: SessionInfo }
   'api:load-spec': { args: []; result: ApiSpecInfo | null }
   /** Loads a Postman, OpenAPI or Swagger file from an address a scan found. */

@@ -1,5 +1,5 @@
 import { addRule, readRules, removeRule } from './ignored'
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Notification, safeStorage, session, shell, type IpcMainInvokeEvent, nativeTheme } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Notification, safeStorage, session, shell, type IpcMainInvokeEvent, type OnBeforeRequestListenerDetails, nativeTheme } from 'electron'
 import { installedEditors, isAppBundle, isEditorChoice, openInEditorOf, pickEditor } from './seckit/editors'
 import { randomBytes } from 'crypto'
 import { execFile } from 'child_process'
@@ -373,9 +373,12 @@ function validReview(req: unknown): ReviewRequest {
  * Opens your site in a private MacSec window. You sign in as usual and close the window; the
  * cookies for that site become the login for this scan. They live in memory only.
  */
-function signIn(url: string): Promise<{ cookie: string; count: number } | null> {
+function signIn(url: string): Promise<{ cookie: string; count: number; urls: string[]; requests: number } | null> {
   return new Promise((resolve) => {
     const partition = `macsec-login-${Date.now()}`
+    const host = new URL(url).host
+    const seen = new Set<string>()
+    let requests = 0
     const win = new BrowserWindow({
       width: 1100,
       height: 800,
@@ -390,15 +393,37 @@ function signIn(url: string): Promise<{ cookie: string; count: number } | null> 
       win.setTitle(`Sign in, then close this window: ${new URL(win.webContents.getURL() || url).host}`)
     })
     const ses = win.webContents.session
+    // The pages the person visits while signed in are the best seed the scan can get: they are
+    // real, authorized routes behind the login. Keep only safe GET page/API URLs on this host.
+    const noteRequest = (d: OnBeforeRequestListenerDetails, cb: (response: { cancel?: boolean }) => void): void => {
+      try {
+        const u = new URL(d.url)
+        if (u.host === host) {
+          requests += 1
+          const type = d.resourceType
+          const isPageOrApi = type === 'mainFrame' || type === 'subFrame' || type === 'xhr' || type === 'other'
+          const isAsset = /\.(?:png|jpe?g|gif|svg|ico|webp|css|js|map|woff2?|ttf|eot|pdf|zip|mp4|mp3)(?:\?|$)/i.test(u.pathname)
+          const isExit = /(?:^|\/)(?:log-?out|sign-?out|exit)(?:\/|$)/i.test(u.pathname)
+          if (isPageOrApi && !isAsset && !isExit && d.method.toUpperCase() === 'GET') {
+            u.hash = ''
+            if (seen.size < 300) seen.add(u.href)
+          }
+        }
+      } catch {
+        // A malformed URL is not useful as a seed.
+      }
+      cb({})
+    }
+    ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, noteRequest)
     win.on('close', async () => {
       loginContents.delete(win.webContents.id)
-      const host = new URL(url).hostname
+      const hostName = new URL(url).hostname
       const all = await ses.cookies.get({})
       const mine = all.filter((c) => {
         const d = (c.domain ?? '').replace(/^\./, '')
-        return d && (host === d || host.endsWith(`.${d}`))
+        return d && (hostName === d || hostName.endsWith(`.${d}`))
       })
-      resolve(mine.length ? { cookie: `Cookie: ${mine.map((c) => `${c.name}=${c.value}`).join('; ')}`, count: mine.length } : null)
+      resolve(mine.length ? { cookie: `Cookie: ${mine.map((c) => `${c.name}=${c.value}`).join('; ')}`, count: mine.length, urls: [...seen], requests } : null)
       void ses.clearStorageData()
     })
     void win.loadURL(url)

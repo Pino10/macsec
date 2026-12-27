@@ -1,7 +1,7 @@
-## 1.53.0: StrikeHound type, sharper controls
+## 1.53.0: the control-room look
 
-- **The type system is now StrikeHound’s.** Outfit for display, Inter for body, JetBrains Mono for labels and machine text. The whole app follows it: headings, page labels, buttons, tables and cards.
-- **Buttons mirror the StrikeHound control language.** Dark outline buttons, solid white primary buttons, 9px radii, 600-weight labels, border-light hover, pressed scale (0.98), plain disabled state and a clear keyboard focus ring. Arrow buttons nudge their chevron on hover.
+- **A new type system.** Outfit for display, Inter for body, JetBrains Mono for labels and machine text. The whole app follows it: headings, page labels, buttons, tables and cards.
+- **New button mechanics.** Dark outline buttons, solid white primary buttons, 9px radii, 600-weight labels, border-light hover, pressed scale (0.98), plain disabled state and a clear keyboard focus ring. Arrow buttons nudge their chevron on hover.
 - **Close controls are proper buttons.** Every close icon and icon button is now a 34px square with a hairline border, tinted panel fill, muted icon and a real hover/pressed state. Open/close disclosures use one chevron that rotates when opened.
 - **Premium hacker palette.** True-black and ink-green surfaces, luminous phosphor jade for signal and links, electric cyan for activity and a hot coral for alerts. White solid buttons stay restrained; colour marks what matters.
 - **Link-first Start.** The landing page now has a “Have a link already?” field. Paste a URL and it opens Web scan with the address pre-filled and the permission checkbox beside it. You still confirm permission before anything runs.

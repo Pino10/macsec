@@ -141,7 +141,7 @@ function Shell(): React.JSX.Element {
           <EngineBar />
           {/* A new page starts at its top, not where the last one was scrolled to. */}
           <div className="scroll" key={page}>
-            <div className="page">
+            <div className="page" data-page={page}>
               <UpdateBar />
               {page === 'new' && <NewTest />}
               {page === 'overview' && <Workbench />}
