@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { FileBox, FolderOpen, Play, Plus, RefreshCw, Smartphone } from 'lucide-react'
-import type { LiveSetupInfo, LocalProject, Reviewer } from '@shared/types'
+import { ChevronRight, FileBox, FolderOpen, Play, Plus, RefreshCw, Smartphone } from 'lucide-react'
+import type { LiveSetupInfo, LocalProject, MasvsInfo, Reviewer, SessionInfo } from '@shared/types'
+import { latestPerTarget } from '@shared/latest'
 import { useApp } from '../store'
-import { FlowStep, PageHead } from '../ui'
+import { Empty, FlowStep, PageHead } from '../ui'
 import ReviewerChoice from '../components/ReviewerChoice'
 import TrafficCapture from '../components/TrafficCapture'
 import { MobsfPanel } from './Mobsf'
+import { MasvsList } from '../components/OwaspList'
 
 /** Choosing a mobile app and starting the check. Used on its own page and in Special audits. */
 export function MobileFlow({ start = 1 }: { start?: number }): React.JSX.Element {
@@ -156,23 +158,62 @@ export function MobileFlow({ start = 1 }: { start?: number }): React.JSX.Element
   )
 }
 
-export default function Mobile(): React.JSX.Element {
-  const [tab, setTab] = useState<'check' | 'mobsf'>('check')
+function MobileCoverage(): React.JSX.Element {
+  const { sessions, showSession } = useApp()
+  const latest = latestPerTarget(sessions).filter((s): s is SessionInfo => s.kind === 'mobile-scan' && s.status === 'done')
+  const stamp = latest.map((s) => `${s.id}:${s.createdAt}`).join('|')
+  const [info, setInfo] = useState<Record<string, MasvsInfo>>({})
+  const [sel, setSel] = useState<string | null>(null)
+  useEffect(() => {
+    if (!stamp) return
+    let live = true
+    void Promise.all(latest.map(async (s) => [s.id, await window.macsec.invoke('sessions:masvs', s.id)] as const))
+      .then((rows) => { if (live) { setInfo(Object.fromEntries(rows)); setSel((v) => v ?? rows[0]?.[0] ?? null) } })
+      .catch(() => undefined)
+    return () => { live = false }
+    // The string captures the list exactly; the array is rebuilt each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stamp])
+  if (!latest.length) return <Empty title="No mobile checks yet">Choose an app on the Check an app tab. Its MASVS coverage will be kept here.</Empty>
+  const chosen = sel ? info[sel] : undefined
   return (
     <>
-      <PageHead title="Mobile apps" desc="Android and iOS apps, from source or a built file. One place for static checks, the app manifest and hardening, optional phone testing, and the full MobSF analyzer." />
+      <div className="panel" style={{ padding: 16, marginBottom: 14 }}>
+        <h2 className="section-title" style={{ marginTop: 0 }}>MASVS coverage from the latest mobile check of each app</h2>
+        <p className="hint">“Clear” means the automatic checks that can see that control ran and found nothing. It is not a pass mark; controls marked “needs a person” still need a tester.</p>
+        <div style={{ display: 'grid', gap: 8 }}>
+          {latest.map((s) => {
+            const m = info[s.id]
+            return (
+              <button key={s.id} className="row" aria-pressed={sel === s.id} onClick={() => setSel(s.id)}>
+                <Smartphone size={15} />
+                <span className="grow"><span className="row-title" style={{ display: 'block' }}>{s.title}</span><span className="row-sub">{s.target} · {s.createdAt.slice(0, 10)}</span></span>
+                {m ? <span className="hint">{m.found} need work · {m.clear} clear · {m.partly} partly · {m.notTested} need a person</span> : <span className="hint">Reading MASVS…</span>}
+                <ChevronRight size={15} style={{ color: 'var(--ink-3)' }} />
+              </button>
+            )
+          })}
+        </div>
+        {sel && <button className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => showSession(sel)}>Open the selected run</button>}
+      </div>
+      {chosen ? <MasvsList info={chosen} /> : <Empty title="Reading the mobile check…">One moment.</Empty>}
+    </>
+  )
+}
+
+export default function Mobile(): React.JSX.Element {
+  const [tab, setTab] = useState<'check' | 'coverage' | 'mobsf'>('check')
+  return (
+    <>
+      <PageHead title="Mobile apps" desc="Android and iOS apps, from source or a built file. One place for static checks, the app manifest and hardening, optional phone testing, the full MobSF analyzer and MASVS coverage." />
       <div className="seg-tabs" role="tablist" aria-label="Mobile checks" style={{ marginBottom: 16 }}>
         <button role="tab" aria-selected={tab === 'check'} onClick={() => setTab('check')}>Check an app</button>
+        <button role="tab" aria-selected={tab === 'coverage'} onClick={() => setTab('coverage')}>Coverage &amp; MASVS</button>
         <button role="tab" aria-selected={tab === 'mobsf'} onClick={() => setTab('mobsf')}>MobSF full analyzer</button>
       </div>
-      {tab === 'check' ? (
-        <>
-          <MobileFlow />
-          <TrafficCapture />
-        </>
-      ) : (
-        <MobsfPanel />
-      )}
+      {tab === 'check' && (<><MobileFlow /><TrafficCapture /></>)}
+      {tab === 'coverage' && <MobileCoverage />}
+      {tab === 'mobsf' && <MobsfPanel />}
     </>
   )
 }
