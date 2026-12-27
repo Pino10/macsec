@@ -1,3 +1,11 @@
+## 1.54.0: the assessment harness
+
+- **A layout per assessment, not one stack everywhere.** On wide windows Web scan, Code review and API security now use an aligned two-column flow: target first at full width, options beside each other in order, AI step full width and the action bar spanning both. More padding, predictable columns, less scrolling.
+- **Assessment harness skills.** Three new always-on skills write down how a senior assessor works: `assessment-harness` (scope, map, hypothesise, validate, prove, coverage, report, retest), `web-assessment-harness` (signed-out and signed-in views, role matrix, state-changing paths, client-side evidence) and `mobile-assessment-harness` (manifest, data, trust, MASVS, device proof). The code reviewer now starts from the harness, then review-vectors and the specialty skills.
+- **Browse and capture, then scan.** Signing in through MacSec now records the same-host GET pages and XHR/fetch URLs you visit while the sign-in window is open (up to 300). When you close it, those URLs become `seedUrls` for the Web scan, so the assessment starts from the pages a signed-in user really reached. Assets and logout paths are skipped; cookies are still memory-only. The sign-in status tells you how many pages and requests were captured.
+- **The look is ours.** README and release notes now describe the control-room theme without naming another product. The palette is true black, phosphor jade and white solid actions; the type is Outfit, Inter and JetBrains Mono; controls use 9px radii and the new outline/solid hover system.
+- Full validation: typecheck, build, 717 tests passed (5 skipped).
+
 ## 1.53.0: the control-room look
 
 - **A new type system.** Outfit for display, Inter for body, JetBrains Mono for labels and machine text. The whole app follows it: headings, page labels, buttons, tables and cards.
