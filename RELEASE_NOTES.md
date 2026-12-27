@@ -1,3 +1,16 @@
+## 1.50.0: the research workbench
+
+This is the MacSec makeover: the same engine and safety model, arranged around what a working security professional does next.
+
+- **A Workbench, not a score.** MacSec opens on what needs attention: open findings, untested coverage, active cases and running checks. The posture core is still there, but it is a summary beneath the work.
+- **Cases are first class.** A Case holds the client or programme, written authority, hosts, window, request and write budgets and allowed impact. The top-bar Case selector files new runs under it, and host-based website, API, recon and full-site checks must be inside its listed hosts. Revoked or expired cases are refused. Local code and mobile checks are filed under the case without a host gate.
+- **A cross-case Findings inbox.** The newest finished check for every target feeds one inbox with the shared proof ladder: Confirmed, Likely, Suspected, Unverified and Ruled out. Filter by state, severity, free text or Case. Opening a finding lands on its evidence inside the run.
+- **Coverage.** A target-by-surface grid for Code, Web, API, Mobile, Domain recon, AD and Audits. A blank cell says “not tested”; it is not a pass mark.
+- **Mobile is a real surface.** Mobile apps is one hub: app checks, the full MobSF analyzer and a Coverage & MASVS tab that shows the latest OWASP MASVS result for each app. It keeps clear, partly clear and needs-a-person separate.
+- **Lab.** Scanner readiness, updates, skills, plugins, Tools, Logs and Safety in one place.
+- **Less menu, same power.** The ten scanner-by-scanner rail entries are gone. **Start a check** and the command palette still reach every check; Runs holds every result with its evidence. Cases, Findings, Coverage and Runs now carry the Case name.
+- **Safety is unchanged.** Scope checks, authorization confirmation, active-test budgets, read-only defaults and the controlled-proof engagement gates still apply. Case selection adds a host check for host-based starts; it does not weaken any existing gate.
+
 ## 1.49.4: reviewed projects cannot load their own settings
 
 - **Claude Code now runs in restricted mode.** A project you review can no longer bring its own Claude settings or hooks into the review. This needs Claude Code 2.1.358 or newer, and MacSec tells you if yours is older.

@@ -12,7 +12,7 @@
 
 MacSec opens on the **Workbench**. It is an action queue, not a score: open findings, untested coverage, active cases and running checks come first. The score core is still there, but it is a summary, not the answer.
 
-- **Cases** — the authorized scope. Each case holds the client or programme, authority, hosts, window, budget and allowed impact. The **Case** selector in the top bar files new checks under that case. A Case dossier shows its checks and controlled-proof history.
+- **Cases** — the authorized scope. Each case holds the client or programme, authority, hosts, window, budget and allowed impact. The **Case** selector in the top bar files new checks under that case and enforces its hosts for website, API, recon and full-site checks. A Case dossier shows its checks and controlled-proof history.
 - **Findings** — the cross-case inbox. Every target's latest finished check feeds it, with verification states: Confirmed, Likely, Suspected, Unverified or Ruled out. Click a finding to open the evidence in its run.
 - **Coverage** — a grid of what has actually been checked and what has not. A blank cell says “not tested”; it is not a pass mark.
 - **Mobile apps** — one hub for app checks (source or APK/AAB/IPA), MASVS coverage, phone testing and the full MobSF analyzer.
@@ -112,6 +112,7 @@ build and explain an attack path, so the history is worth reading in order.
 
 | Version | What it added | Notes |
 | --- | --- | --- |
+| 1.50.0 | The research workbench: Workbench, Cases, Findings, Coverage, Mobile hub and Lab | [1.50.0](RELEASE_NOTES.md#1500) |
 | 1.42.1 | Runtime card refresh and the exact Docker error instead of a silent Off | [1.42.1](RELEASE_NOTES.md#1421) |
 | 1.42.0 | Full MobSF in a local Docker container, opened in its own MacSec window | [1.42.0](RELEASE_NOTES.md#1420) |
 | 1.41.0 | Container runtime managed from Tools, with start/stop and uninstall; plugin cleanup | [1.41.0](RELEASE_NOTES.md#1410) |
