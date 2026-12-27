@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronRight, Download, FileSearch, Globe, Plug, RefreshCw, ShieldCheck, ShieldAlert, TrendingDown, TrendingUp } from 'lucide-react'
+import { ChevronRight, Download, FileSearch, Globe, Plug, RefreshCw, ShieldCheck, ShieldAlert, Smartphone, TrendingDown, TrendingUp } from 'lucide-react'
 import { coverage, coverageText, sparkPath, trends } from '@shared/insights'
 import { latestPerTarget } from '@shared/latest'
 import type { Engagement } from '@shared/impact'
@@ -70,6 +70,14 @@ export default function Workbench(): React.JSX.Element {
       <PageHead title="Workbench" desc="What needs attention now, what changed since the last check, and what has not been tested. Built from the newest finished check of each target.">
         <button className="btn btn-primary" onClick={() => setPage('new')}>Start a check</button>
       </PageHead>
+
+      <div className="chips" style={{ marginBottom: 14 }} aria-label="Quick start">
+        <span className="hint" style={{ alignSelf: 'center' }}>Jump straight in:</span>
+        <button className="chip" onClick={() => setPage('web')}><Globe size={14} /> Web scan</button>
+        <button className="chip" onClick={() => setPage('review')}><FileSearch size={14} /> Code review</button>
+        <button className="chip" onClick={() => setPage('api')}><Plug size={14} /> API security</button>
+        <button className="chip" onClick={() => setPage('mobile')}><Smartphone size={14} /> Mobile apps</button>
+      </div>
 
       {welcome && (
         <section className="welcome glass">

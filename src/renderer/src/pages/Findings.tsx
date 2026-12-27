@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, ChevronRight, Filter, Search } from 'lucide-react'
+import { ArrowRight, Bot, ChevronRight, Search } from 'lucide-react'
 import { VERIFICATION_TEXT, type Verification } from '@shared/verification'
 import type { FindingInboxItem, Severity } from '@shared/types'
 import type { Engagement } from '@shared/impact'
@@ -25,8 +25,9 @@ const SEVS: Severity[] = ['critical', 'high', 'medium', 'low', 'info']
 const isOpen = (r: FindingInboxItem): boolean => r.verification !== 'ruled-out' && !r.finding.triage
 
 export default function Findings(): React.JSX.Element {
-  const { sessions, setPage, showSession } = useApp()
+  const { sessions, setPage, showSession, act, busy } = useApp()
   const [rows, setRows] = useState<FindingInboxItem[] | null>(null)
+  const reload = (): Promise<void> => window.macsec.invoke('findings:inbox').then(setRows).catch(() => undefined)
   const [view, setView] = useState<'open' | Verification | 'all'>('open')
   const [sev, setSev] = useState<Severity | 'all'>('all')
   const [q, setQ] = useState('')
@@ -127,28 +128,52 @@ export default function Findings(): React.JSX.Element {
               {list.map((r) => {
                 const f = r.finding
                 const where = f.file ? `${f.file}${f.line ? `:${f.line}` : ''}` : f.url ?? f.cwe ?? ''
+                const retestKey = `find-retest:${r.sessionId}:${f.id}`
+                const secondKey = `find-second:${r.sessionId}:${f.id}`
                 return (
-                  <button
-                    key={`${r.sessionId}:${f.id}`}
-                    className="row f-row"
-                    onClick={() => {
-                      openFindingInSession(f.id)
-                      showSession(r.sessionId)
-                    }}
-                    title={VERIFICATION_TEXT[r.verification]}
-                  >
+                  <div key={`${r.sessionId}:${f.id}`} className="row f-row">
                     <Sev s={f.severity} />
                     <KindIcon kind={r.kind} size={15} />
-                    <span className="grow">
+                    <button
+                      type="button"
+                      className="grow"
+                      style={{ minWidth: 0, textAlign: 'left', background: 'transparent', border: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}
+                      onClick={() => { openFindingInSession(f.id); showSession(r.sessionId) }}
+                      title={VERIFICATION_TEXT[r.verification]}
+                    >
                       <span className="row-title" style={{ display: 'block' }}>{f.title}</span>
                       <span className="row-sub">
                         {r.assetName} · {f.tool}{where ? ` · ${where}` : ''} · {ago(r.at)}{r.caseId && caseName.get(r.caseId) ? ` · ${caseName.get(r.caseId)}` : ''}
                       </span>
-                    </span>
+                    </button>
+                    {f.retest && <span className={`tag ${f.retest.state === 'gone' ? 'tag-ok' : f.retest.state === 'still' ? 'tag-warn' : ''}`} title={f.retest.detail}>{f.retest.state === 'gone' ? 'Retest: gone' : f.retest.state === 'still' ? 'Retest: still there' : f.retest.state === 'changed' ? 'Retest: changed' : 'Retest: ' + f.retest.state}</span>}
+                    {f.secondOpinion && <span className={`tag ${f.secondOpinion.verdict === 'seconded' ? 'tag-ok' : 'tag-warn'}`} title={f.secondOpinion.reason}>Second AI: {f.secondOpinion.verdict}</span>}
                     <span className={VER_TAG[r.verification]}>{VER[r.verification]}</span>
                     {f.triage && <span className="tag">{f.triage}</span>}
+                    {f.severity !== 'info' && !f.triage && (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={busy.has(retestKey)}
+                        title="Repeat the stored proof and show what the target answers now. It never marks the finding fixed by itself."
+                        onClick={() => void act(retestKey, async () => { await window.macsec.invoke('findings:retest', r.sessionId, f.id); await reload() })}
+                      >
+                        {busy.has(retestKey) ? 'Checking…' : 'Re-test'}
+                      </button>
+                    )}
+                    {!f.secondOpinion && f.severity !== 'info' && !f.triage && (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={busy.has(secondKey)}
+                        title="A fresh AI session tries to disprove this finding. It never changes the confidence."
+                        onClick={() => void act(secondKey, async () => { await window.macsec.invoke('findings:second-opinion', r.sessionId, f.id); await reload() })}
+                      >
+                        <Bot size={13} /> {busy.has(secondKey) ? 'Asking…' : 'Second AI'}
+                      </button>
+                    )}
                     <ChevronRight size={15} style={{ color: 'var(--ink-3)' }} />
-                  </button>
+                  </div>
                 )
               })}
             </div>

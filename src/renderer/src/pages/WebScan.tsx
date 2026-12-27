@@ -66,7 +66,9 @@ export default function WebScan(): React.JSX.Element {
   const [box, setBox] = useState<'black' | 'white'>('black')
   const [code, setCode] = useState<string | null>(null)
   const [checklist, setChecklist] = useState(false)
-  const [autopilot, setAutopilot] = useState(false)
+  // Go all out by default when an AI reviewer is configured. This only gates the fixed safe menu;
+  // the scan still requires the authorization tick and all its existing caps.
+  const [autopilot, setAutopilot] = useState(true)
   const [headers, setHeaders] = useState('')
   const [captured, setCaptured] = useState<number | null>(null)
   const [cc, setCc] = useState<ConfirmOptions>(emptyConfirm())
