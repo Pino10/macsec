@@ -6,6 +6,7 @@ import { kindName } from '../ui'
 
 const PAGES: { page: Page; label: string; icon: React.ReactNode }[] = [
   { page: 'overview', label: 'Workbench', icon: <ShieldHalf size={14} /> },
+  { page: 'cases', label: 'Cases', icon: <ShieldHalf size={14} /> },
   { page: 'findings', label: 'Findings', icon: <ShieldHalf size={14} /> },
   { page: 'coverage', label: 'Coverage', icon: <ShieldHalf size={14} /> },
   { page: 'new', label: 'Start a check', icon: <ArrowRight size={14} /> },

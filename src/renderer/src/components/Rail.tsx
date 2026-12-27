@@ -10,6 +10,7 @@ export const GROUPS: { label: string | null; items: Item[] }[] = [
     label: null,
     items: [
       { id: 'overview', label: 'Workbench', icon: <LayoutDashboard size={I} /> },
+      { id: 'cases', label: 'Cases', icon: <FolderGit2 size={I} /> },
       { id: 'findings', label: 'Findings', icon: <ShieldHalf size={I} /> },
       { id: 'coverage', label: 'Coverage', icon: <Radar size={I} /> },
       { id: 'sessions', label: 'Runs', icon: <History size={I} /> },

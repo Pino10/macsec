@@ -36,7 +36,7 @@ const DRAFT_DEFAULTS = {
 }
 
 /** An engagement, written once, is the authority every controlled proof stands on. */
-function EngagementForm({ onSaved }: { onSaved: (e: Engagement) => void }): React.JSX.Element {
+export function EngagementForm({ onSaved }: { onSaved: (e: Engagement) => void }): React.JSX.Element {
   const { act, notify } = useApp()
   const api = window.macsec
   const [f, setF] = useState(DRAFT_DEFAULTS)

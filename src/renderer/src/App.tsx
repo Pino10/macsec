@@ -13,6 +13,7 @@ import { overall } from './components/LiveRun'
 import Overview from './pages/Overview'
 import Findings from './pages/Findings'
 import Coverage from './pages/Coverage'
+import Cases from './pages/Cases'
 import Projects from './pages/Projects'
 import CodeReview from './pages/CodeReview'
 import WebScan from './pages/WebScan'
@@ -143,6 +144,7 @@ function Shell(): React.JSX.Element {
               {page === 'overview' && <Overview />}
               {page === 'findings' && <Findings />}
               {page === 'coverage' && <Coverage />}
+              {page === 'cases' && <Cases />}
               {page === 'updates' && <Updates />}
               {page === 'projects' && <Projects />}
               {page === 'review' && <CodeReview />}
