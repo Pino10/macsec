@@ -130,6 +130,12 @@ export default function WebScan(): React.JSX.Element {
     notify({ kind: 'info', text: 'Profile applied. Sign in again for this host.' })
   }
 
+  const startScan = async (): Promise<void> => {
+    if (why) return
+    const s = await act('web', () => api.invoke('web:start', { target: where === 'local' ? { kind: 'local', name: site } : { kind: 'url', url: target }, mode, pacing, authorized: ok, headers: signedIn ? headers : undefined, confirm: ccOn ? cc : undefined, codePath: box === 'white' ? (where === 'local' ? `${settings?.wwwPath?.replace(/\/$/, '')}/${site}` : (code ?? undefined)) : undefined, checklist: checklist && aiOn, autopilot: autopilot && aiOn, reviewer }))
+    if (s) showSession(s.id)
+  }
+
   return (
     <>
       <PageHead title="Web scan" desc="Looks at a site the way a careful visitor would: what it reveals, what it leaves open, and which known problems it has. Every check only reads; nothing is attacked or changed." />
@@ -156,6 +162,22 @@ export default function WebScan(): React.JSX.Element {
             </select>
           ) : (
             <input className="input mono" placeholder="https://staging.yoursite.com" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Address" />
+          )}
+          {needsOk && (
+            <label className="consent">
+              <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+              <span>
+                <strong style={{ color: 'var(--ink)' }}>I own {host}, or have written permission to test it.</strong> Scanning sites you are not allowed to test can be against the law, even when the checks only read.
+              </span>
+            </label>
+          )}
+          {valid && (
+            <div className="flow-go glass" style={{ marginTop: 12 }}>
+              <span className="hint grow">Recommended: {mode} depth, {signedIn ? 'signed in' : 'signed out'}, {aiOn ? `AI report${autopilot ? ' + Autopilot' : ''}` : 'no AI'}. Change anything below if you want.</span>
+              <button className="btn btn-primary" disabled={!!why || busy.has('web')} onClick={() => void startScan()}>
+                <Radar size={15} /> {busy.has('web') ? 'Starting…' : 'Start recommended scan'}
+              </button>
+            </div>
           )}
         </FlowStep>
 
@@ -308,14 +330,6 @@ export default function WebScan(): React.JSX.Element {
                 </span>
               </label>
             )}
-            {needsOk && (
-              <label className="consent">
-                <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
-                <span>
-                  <strong style={{ color: 'var(--ink)' }}>I own {host}, or have written permission to test it.</strong> Scanning sites you are not allowed to test can be against the law, even when the checks only read.
-                </span>
-              </label>
-            )}
           </div>
         </FlowStep>
 
@@ -365,10 +379,7 @@ export default function WebScan(): React.JSX.Element {
         <button
           className="btn btn-primary btn-lg"
           disabled={!!why || busy.has('web')}
-          onClick={async () => {
-            const s = await act('web', () => api.invoke('web:start', { target: where === 'local' ? { kind: 'local', name: site } : { kind: 'url', url: target }, mode, pacing, authorized: ok, headers: signedIn ? headers : undefined, confirm: ccOn ? cc : undefined, codePath: box === 'white' ? (where === 'local' ? `${settings?.wwwPath?.replace(/\/$/, '')}/${site}` : (code ?? undefined)) : undefined, checklist: checklist && aiOn, autopilot: autopilot && aiOn, reviewer }))
-            if (s) showSession(s.id)
-          }}
+          onClick={() => void startScan()}
         >
           <Radar size={17} /> {busy.has('web') ? 'Starting…' : 'Start scan'}
         </button>

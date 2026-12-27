@@ -69,6 +69,28 @@ export default function CodeReview(): React.JSX.Element {
   }
   const profileOptions = { depth, focus, reviewer, skip, skipHistory }
 
+  const startReview = async (): Promise<void> => {
+    if (!source) return
+    if (desktopHandoff && localPath) {
+      await act('review', () => api.invoke('review:deep-handoff', { engine: deep!, path: localPath }))
+      return
+    }
+    const s = await act('review', () =>
+      api.invoke('review:start', {
+        source: source.kind === 'local' ? { kind: 'local', path: source.path } : source.kind === 'github' ? { kind: 'github', repo: source.repo } : { kind: 'azure', url: source.url },
+        reviewer: deep ? (deepAi as Reviewer) : reviewer,
+        ...(deep ? { deep: { engine: deep } } : {}),
+        depth,
+        focus,
+        keepCode: keep,
+        skip,
+        ...(skipHistory ? { skipHistory: true } : {}),
+        skills: !deep && reviewer.startsWith('claude') ? skills : undefined
+      })
+    )
+    if (s) showSession(s.id)
+  }
+
   return (
     <>
       <PageHead title="Code review" desc="Every free scanner that fits your code, then an AI reviewer that checks their findings and looks for what scanners miss: broken access checks, logic flaws, unsafe flows across files." />
@@ -112,6 +134,16 @@ export default function CodeReview(): React.JSX.Element {
             </div>
           ) : (
             <SourcePicker selected={source} onPick={setSource} />
+          )}
+          {source && (
+            <div className="flow-go glass" style={{ marginTop: 12 }}>
+              <span className="hint grow">
+                Recommended: {deep ? `deep audit · ${deepAi}` : `${depth} depth · ${focus} focus · ${reviewer === 'none' ? 'no AI' : reviewer}`}. Change anything below to tune it.
+              </span>
+              <button className="btn btn-primary" disabled={busy.has('review') || (desktopHandoff && !localPath)} onClick={() => void startReview()}>
+                <Radar size={15} /> {busy.has('review') ? 'Starting…' : 'Start review'}
+              </button>
+            </div>
           )}
         </FlowStep>
 
@@ -189,27 +221,7 @@ export default function CodeReview(): React.JSX.Element {
           <button
             className="btn btn-primary btn-lg"
             disabled={!source || busy.has('review') || (desktopHandoff && !localPath)}
-            onClick={async () => {
-              if (!source) return
-              if (desktopHandoff && localPath) {
-                await act('review', () => api.invoke('review:deep-handoff', { engine: deep!, path: localPath }))
-                return
-              }
-              const s = await act('review', () =>
-                api.invoke('review:start', {
-                  source: source.kind === 'local' ? { kind: 'local', path: source.path } : source.kind === 'github' ? { kind: 'github', repo: source.repo } : { kind: 'azure', url: source.url },
-                  reviewer: deep ? (deepAi as Reviewer) : reviewer,
-                  ...(deep ? { deep: { engine: deep } } : {}),
-                  depth,
-                  focus,
-                  keepCode: keep,
-                  skip,
-                  ...(skipHistory ? { skipHistory: true } : {}),
-                  skills: !deep && reviewer.startsWith('claude') ? skills : undefined
-                })
-              )
-              if (s) showSession(s.id)
-            }}
+            onClick={() => void startReview()}
           >
             <Radar size={17} /> {desktopHandoff ? 'Copy the request and open Claude' : deep ? 'Start deep audit' : 'Start review'}
           </button>

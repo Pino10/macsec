@@ -23,6 +23,12 @@ export default function ApiSecurity(): React.JSX.Element {
   const local = /^https?:\/\/(localhost|127\.|[^/]+\.(test|localhost))/.test(target)
   const valid = /^https?:\/\/[^\s/]+/.test(target)
 
+  const startApi = async (): Promise<void> => {
+    if (!spec || !valid) return
+    const s = await act('api', () => api.invoke('api:start', { spec: spec.id, baseUrl: base.trim(), auth, mode, authorized: ok, reviewer }))
+    if (s) showSession(s.id)
+  }
+
   return (
     <>
       <PageHead title="API security" desc="Load the file that describes your API. MacSec reviews what it says, then makes ordinary GET requests signed in as you to see what the API gives away. Nothing is sent that could change data." />
@@ -112,6 +118,22 @@ export default function ApiSecurity(): React.JSX.Element {
                 )}
               </div>
             </div>
+            {valid && !local && (
+              <label className="consent">
+                <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+                <span>
+                  <strong style={{ color: 'var(--ink)' }}>I own this API, or have written permission to test it.</strong>
+                </span>
+              </label>
+            )}
+            {valid && (
+              <div className="flow-go glass" style={{ marginTop: 12 }}>
+                <span className="hint grow">Recommended: {mode} depth, {auth.kind === 'none' ? 'no token' : `signed in with ${auth.kind === 'bearer' ? 'a Bearer token' : 'an API key header'}`}, {reviewer === 'none' ? 'no AI' : reviewer}. Change anything below to tune it.</span>
+                <button className="btn btn-primary" disabled={busy.has('api') || (!local && !ok)} onClick={() => void startApi()}>
+                  <Radar size={15} /> {busy.has('api') ? 'Starting…' : 'Start API review'}
+                </button>
+              </div>
+            )}
             </FlowStep>
 
             <FlowStep n={3} title="How much to cover" state="current">
@@ -132,14 +154,6 @@ export default function ApiSecurity(): React.JSX.Element {
               <ReviewerChoice value={reviewer} onChange={setReviewer} what="findings" />
             </FlowStep>
 
-            {valid && !local && (
-              <label className="consent">
-                <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
-                <span>
-                  <strong style={{ color: 'var(--ink)' }}>I own this API, or have written permission to test it.</strong>
-                </span>
-              </label>
-            )}
           </>
         )}
 
@@ -148,10 +162,7 @@ export default function ApiSecurity(): React.JSX.Element {
           <button
             className="btn btn-primary btn-lg"
             disabled={!spec || !valid || (!local && !ok) || busy.has('api')}
-            onClick={async () => {
-              const s = await act('api', () => api.invoke('api:start', { spec: spec!.id, baseUrl: base.trim(), auth, mode, authorized: ok, reviewer }))
-              if (s) showSession(s.id)
-            }}
+            onClick={() => void startApi()}
           >
             <Radar size={16} /> Start review
           </button>
