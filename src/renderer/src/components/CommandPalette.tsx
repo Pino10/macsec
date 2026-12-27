@@ -15,7 +15,6 @@ const PAGES: { page: Page; label: string; icon: React.ReactNode }[] = [
   { page: 'web', label: 'Web scan', icon: <Globe size={14} /> },
   { page: 'api', label: 'API security', icon: <Globe size={14} /> },
   { page: 'mobile', label: 'Mobile apps', icon: <Globe size={14} /> },
-  { page: 'mobsf', label: 'MobSF', icon: <Globe size={14} /> },
   { page: 'ad', label: 'AD review', icon: <ShieldHalf size={14} /> },
   { page: 'recon', label: 'Recon', icon: <Globe size={14} /> },
   { page: 'audit', label: 'Special audits', icon: <ShieldHalf size={14} /> },

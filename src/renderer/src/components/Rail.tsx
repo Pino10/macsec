@@ -1,5 +1,5 @@
 import Logo from './Logo'
-import { ArrowDownToLine, Boxes, Command, FolderGit2, History, LayoutDashboard, PlusCircle, Radar, Settings, ShieldHalf, Wrench } from 'lucide-react'
+import { ArrowDownToLine, Boxes, Command, FolderGit2, History, LayoutDashboard, PlusCircle, Radar, Settings, ShieldHalf, Smartphone, Wrench } from 'lucide-react'
 import { Bell_ } from './Notifications'
 import { useApp, type Page } from '../store'
 
@@ -13,6 +13,7 @@ export const GROUPS: { label: string | null; items: Item[] }[] = [
       { id: 'cases', label: 'Cases', icon: <FolderGit2 size={I} /> },
       { id: 'findings', label: 'Findings', icon: <ShieldHalf size={I} /> },
       { id: 'coverage', label: 'Coverage', icon: <Radar size={I} /> },
+      { id: 'mobile', label: 'Mobile apps', icon: <Smartphone size={I} /> },
       { id: 'sessions', label: 'Runs', icon: <History size={I} /> },
       { id: 'assets', label: 'Assets', icon: <Boxes size={I} /> }
     ]

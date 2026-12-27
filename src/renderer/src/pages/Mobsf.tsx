@@ -5,7 +5,7 @@ import { useApp } from '../store'
 import { PageHead } from '../ui'
 
 /** Full MobSF in its own MacSec window. Uses your own MobSF folder, one that is already running, or Docker. */
-export default function Mobsf(): React.JSX.Element {
+export function MobsfPanel(): React.JSX.Element {
   const { act, notify } = useApp()
   const api = window.macsec
   const [st, setSt] = useState<MobsfStatus | null>(null)
@@ -19,9 +19,7 @@ export default function Mobsf(): React.JSX.Element {
     if (r) setSt(r)
   }
   return (
-    <>
-      <PageHead title="MobSF" desc="The full Mobile Security Framework, running locally and opened in its own MacSec window. MacSec looks for your MobSF folder first, then Docker. Upload an APK, IPA or source zip and use the complete MobSF UI: static analysis, manifests, certificates, trackers and reports." />
-      <div className="panel" style={{ padding: 20, display: 'grid', gap: 14, maxWidth: 820 }}>
+    <div className="panel" style={{ padding: 20, display: 'grid', gap: 14 }}>
         <div className="row" style={{ cursor: 'default', gap: 14 }}>
           <Bug size={26} />
           <div className="grow">
@@ -66,7 +64,15 @@ export default function Mobsf(): React.JSX.Element {
           <span>Also remove the MobSF Docker image (about 1 GB; the next start downloads it again).</span>
         </label>
         <p className="hint">The first start can take a while: MacSec pulls the official MobSF image and waits for the web UI. Docker mode needs Docker or Colima running (Tools → Container runtime). A MobSF folder needs its setup done once (./setup.sh).</p>
-      </div>
+    </div>
+  )
+}
+
+export default function Mobsf(): React.JSX.Element {
+  return (
+    <>
+      <PageHead title="MobSF" desc="The full Mobile Security Framework, running locally and opened in its own MacSec window. MacSec looks for your MobSF folder first, then Docker. Upload an APK, IPA or source zip and use the complete MobSF UI: static analysis, manifests, certificates, trackers and reports." />
+      <MobsfPanel />
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { Boxes, Bug, ChevronRight, FileSearch, Globe, Network, PlusCircle, Radar, ShieldQuestion, Smartphone, Wrench } from 'lucide-react'
+import { Boxes, ChevronRight, FileSearch, Globe, Network, PlusCircle, Radar, ShieldQuestion, Smartphone, Wrench } from 'lucide-react'
 import { useApp, type Page } from '../store'
 import { PageHead } from '../ui'
 import { ago, kindName } from '../ui'
@@ -14,7 +14,6 @@ const ALSO: { page: Page; icon: React.ReactNode; title: string }[] = [
   { page: 'recon', icon: <Radar size={16} />, title: 'Recon a domain' },
   { page: 'mobile', icon: <Smartphone size={16} />, title: 'Check a mobile app' },
   { page: 'ad', icon: <Network size={16} />, title: 'Review an AD domain' },
-  { page: 'mobsf', icon: <Bug size={16} />, title: 'MobSF' },
   { page: 'mac', icon: <Boxes size={16} />, title: 'Check this Mac' },
   { page: 'impact', icon: <ShieldQuestion size={16} />, title: 'Prove an impact' },
   { page: 'assets', icon: <Boxes size={16} />, title: 'See your assets' }

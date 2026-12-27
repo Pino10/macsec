@@ -5,6 +5,7 @@ import { useApp } from '../store'
 import { FlowStep, PageHead } from '../ui'
 import ReviewerChoice from '../components/ReviewerChoice'
 import TrafficCapture from '../components/TrafficCapture'
+import { MobsfPanel } from './Mobsf'
 
 /** Choosing a mobile app and starting the check. Used on its own page and in Special audits. */
 export function MobileFlow({ start = 1 }: { start?: number }): React.JSX.Element {
@@ -156,11 +157,22 @@ export function MobileFlow({ start = 1 }: { start?: number }): React.JSX.Element
 }
 
 export default function Mobile(): React.JSX.Element {
+  const [tab, setTab] = useState<'check' | 'mobsf'>('check')
   return (
     <>
-      <PageHead title="Mobile apps" desc="Android and iOS apps, from source or a built file. MacSec reads the app. For an Android .apk you can also run it on a test phone and watch what it does." />
-      <MobileFlow />
-      <TrafficCapture />
+      <PageHead title="Mobile apps" desc="Android and iOS apps, from source or a built file. One place for static checks, the app manifest and hardening, optional phone testing, and the full MobSF analyzer." />
+      <div className="seg-tabs" role="tablist" aria-label="Mobile checks" style={{ marginBottom: 16 }}>
+        <button role="tab" aria-selected={tab === 'check'} onClick={() => setTab('check')}>Check an app</button>
+        <button role="tab" aria-selected={tab === 'mobsf'} onClick={() => setTab('mobsf')}>MobSF full analyzer</button>
+      </div>
+      {tab === 'check' ? (
+        <>
+          <MobileFlow />
+          <TrafficCapture />
+        </>
+      ) : (
+        <MobsfPanel />
+      )}
     </>
   )
 }
