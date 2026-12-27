@@ -112,6 +112,7 @@ build and explain an attack path, so the history is worth reading in order.
 
 | Version | What it added | Notes |
 | --- | --- | --- |
+| 1.50.3 | Shorter check flows: authorization next to target and early Start | [1.50.3](RELEASE_NOTES.md#1503) |
 | 1.50.2 | Untested coverage cells now launch the right check | [1.50.2](RELEASE_NOTES.md#1502) |
 | 1.50.1 | Actionable findings, quick access and AI Autopilot on by default for web scans | [1.50.1](RELEASE_NOTES.md#1501) |
 | 1.50.0 | The research workbench: Workbench, Cases, Findings, Coverage, Mobile hub and Lab | [1.50.0](RELEASE_NOTES.md#1500) |

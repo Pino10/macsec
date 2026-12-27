@@ -1,3 +1,10 @@
+## 1.50.3: the short path to start a check
+
+- **Authorization is where the target is.** On Web scan, the ownership/permission checkbox moved from step 5 to step 1. It is no longer buried under five screens of options.
+- **Start early.** After choosing a site, Code review source or API file, each page now shows a **Start** button with the recommended settings at the top. The full tuning steps remain below; the bottom action bar stays.
+- **Web scan recommended flow** is now one target, one permission tick, one Start. Standard depth, AI report and AI Autopilot when a reviewer is set.
+- **API authorization** moved beside the address/token step and gains its own recommended Start there.
+- No scanner option removed; every advanced choice is still available.
 ## 1.50.2: from coverage to action
 
 - **Untested coverage cells now launch the check.** Click a “not tested” cell in the Coverage grid and MacSec opens the relevant check page: Code review, Web scan, API security, Mobile apps, domain recon, AD review or special audits. Coverage is now a starting point, not just a chart.
