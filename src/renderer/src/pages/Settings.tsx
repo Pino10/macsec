@@ -51,10 +51,10 @@ export default function Settings(): React.JSX.Element {
           <div className="swatches" role="radiogroup" aria-label="Accent colour">
             {(
               [
-                ['ion', 'Ion blue', '#38e1ff'],
+                ['ion', 'Ion blue', '#85e6c1'],
                 ['violet', 'Violet', '#a78bfa'],
-                ['green', 'Green', '#3ef0a8'],
-                ['amber', 'Amber', '#ffc94a'],
+                ['green', 'Green', '#7fe0b0'],
+                ['amber', 'Amber', '#e7c16d'],
                 ['rose', 'Rose', '#ff7aa8']
               ] as const
             ).map(([id, name, c]) => (

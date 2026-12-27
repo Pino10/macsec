@@ -10,11 +10,11 @@ export type AuditKind = 'full' | 'portfolio' | 'changes' | 'cloud' | 'server'
 type Kind = AuditKind
 
 const AUDITS: { id: Kind; g: string; icon: React.ReactNode; title: string; text: string }[] = [
-  { id: 'full', g: '#3ef0a8', icon: <ShieldHalf size={24} />, title: 'Full audit', text: 'A code review and a web scan of the same project, then one AI report that connects them: the route the code leaves open and the page that shows it.' },
-  { id: 'portfolio', g: '#38e1ff', icon: <Layers3 size={24} />, title: 'Portfolio sweep', text: 'Every project in your www folder at once: keys and passwords in files and Git history, and packages with known flaws.' },
-  { id: 'changes', g: '#8b6cff', icon: <GitCompareArrows size={24} />, title: 'Change review', text: 'Claude Code’s own /security-review of the changes on a project’s current branch, before you merge or deploy.' },
-  { id: 'cloud', g: '#ff8a3d', icon: <Cloud size={24} />, title: 'Cloud account', text: 'Your Azure or AWS account against best practice (ScoutSuite), what it exposes (CloudFox) and, on AWS, who could raise their own access (PMapper). Only reads.' },
-  { id: 'server', g: '#ff3d7f', icon: <Server size={24} />, title: 'Servers and ports', text: 'The open ports on a server, a list of servers or a network you own, and the service behind each one, with the ones that should not be reachable.' }
+  { id: 'full', g: '#7fe0b0', icon: <ShieldHalf size={24} />, title: 'Full audit', text: 'A code review and a web scan of the same project, then one AI report that connects them: the route the code leaves open and the page that shows it.' },
+  { id: 'portfolio', g: '#85e6c1', icon: <Layers3 size={24} />, title: 'Portfolio sweep', text: 'Every project in your www folder at once: keys and passwords in files and Git history, and packages with known flaws.' },
+  { id: 'changes', g: '#8fb3bf', icon: <GitCompareArrows size={24} />, title: 'Change review', text: 'Claude Code’s own /security-review of the changes on a project’s current branch, before you merge or deploy.' },
+  { id: 'cloud', g: '#f3a063', icon: <Cloud size={24} />, title: 'Cloud account', text: 'Your Azure or AWS account against best practice (ScoutSuite), what it exposes (CloudFox) and, on AWS, who could raise their own access (PMapper). Only reads.' },
+  { id: 'server', g: '#ff6575', icon: <Server size={24} />, title: 'Servers and ports', text: 'The open ports on a server, a list of servers or a network you own, and the service behind each one, with the ones that should not be reachable.' }
 ]
 
 /**

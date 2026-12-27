@@ -24,7 +24,7 @@ export function LeakKit(): React.JSX.Element | null {
   return (
     <div className="panel leakkit">
       <div className="leakkit-head">
-        <span className="glyph" style={{ ['--g' as string]: '#ff3d7f' }}>
+        <span className="glyph" style={{ ['--g' as string]: '#ff6575' }}>
           <KeyRound size={18} />
         </span>
         <div>

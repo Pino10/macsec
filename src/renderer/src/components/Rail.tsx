@@ -53,7 +53,7 @@ export default function Rail(): React.JSX.Element {
         <Logo size={40} running={running > 0} />
         <div>
           <strong>MacSec</strong>
-          <small>{running ? `${running} ${running === 1 ? 'test' : 'tests'} running` : 'Security engine'}</small>
+          <small>{running ? `${running} ${running === 1 ? 'test' : 'tests'} running` : 'Private security lab'}</small>
         </div>
       </div>
       <nav aria-label="Main">

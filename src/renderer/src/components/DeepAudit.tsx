@@ -42,14 +42,14 @@ export default function DeepAudit({ engine, onEngine, ai, onAi, projectPath }: {
     <div className="deep">
       <div className="choices two-up" role="radiogroup" aria-label="How thorough">
         <button className="choice" role="radio" aria-checked={!engine} onClick={() => onEngine(null)}>
-          <span className="ci" style={{ ['--g' as string]: '#38e1ff' }}>
+          <span className="ci" style={{ ['--g' as string]: '#85e6c1' }}>
             <Sparkles size={18} />
           </span>
           <strong>Standard review</strong>
           <span>One careful read by the AI you pick below. Minutes.</span>
         </button>
         <button className="choice" role="radio" aria-checked={!!engine} onClick={() => onEngine(engine ?? 'cloudflare')}>
-          <span className="ci" style={{ ['--g' as string]: '#8b6cff' }}>
+          <span className="ci" style={{ ['--g' as string]: '#8fb3bf' }}>
             <Microscope size={18} />
           </span>
           <strong>Deep audit</strong>

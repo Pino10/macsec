@@ -62,7 +62,7 @@ export default function ApiSecurity(): React.JSX.Element {
                   }
                 }}
               >
-                <span className="glyph" style={{ ['--g' as string]: '#ff3d7f' }}>
+                <span className="glyph" style={{ ['--g' as string]: '#ff6575' }}>
                   <Upload size={20} />
                 </span>
                 <strong style={{ color: 'var(--ink)', fontFamily: 'var(--display)' }}>{busy.has('spec') ? 'Reading…' : 'Load a Postman collection, OpenAPI file or HAR file'}</strong>
@@ -140,7 +140,7 @@ export default function ApiSecurity(): React.JSX.Element {
               <div className="choices" role="radiogroup" aria-label="Mode">
                 {API_MODES.map((m) => (
                   <button key={m.id} className="choice" role="radio" aria-checked={mode === m.id} onClick={() => setMode(m.id)}>
-                    <span className="ci" style={{ ['--g' as string]: '#ff3d7f' }}>
+                    <span className="ci" style={{ ['--g' as string]: '#ff6575' }}>
                       {m.icon}
                     </span>
                     <strong>{m.title}</strong>

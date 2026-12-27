@@ -58,7 +58,7 @@ export default function Coverage(): React.JSX.Element {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ textAlign: 'left' }}>
-                  <th style={{ padding: '12px 14px', position: 'sticky', left: 0, background: 'var(--glass-solid)' }}>Asset</th>
+                  <th style={{ padding: '12px 14px', position: 'sticky', left: 0, background: 'var(--glass-2)' }}>Asset</th>
                   {SURFACES.map((surface) => <th key={surface.id} style={{ padding: '12px 10px', whiteSpace: 'nowrap' }} title={surface.note}>{surface.label}</th>)}
                 </tr>
               </thead>

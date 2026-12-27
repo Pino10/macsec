@@ -101,7 +101,7 @@ export function Integrations(): React.JSX.Element {
   return (
     <div className="panel">
       <div className="arsenal-row" data-on={info.mcp.enabled}>
-        <span className="glyph" style={{ ['--g' as string]: '#38e1ff' }}>
+        <span className="glyph" style={{ ['--g' as string]: '#85e6c1' }}>
           <Plug size={18} />
         </span>
         <div>
@@ -141,7 +141,7 @@ export function Integrations(): React.JSX.Element {
         </button>
       </div>
       <div className="arsenal-row" data-on={!!info.webhook?.saved}>
-        <span className="glyph" style={{ ['--g' as string]: '#8b6cff' }}>
+        <span className="glyph" style={{ ['--g' as string]: '#8fb3bf' }}>
           <Bell size={18} />
         </span>
         <div>

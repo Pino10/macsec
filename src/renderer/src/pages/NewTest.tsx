@@ -4,10 +4,10 @@ import { PageHead } from '../ui'
 import { ago, kindName } from '../ui'
 
 const STARTS: { page: Page; icon: React.ReactNode; g: string; title: string; text: string }[] = [
-  { page: 'review', icon: <FileSearch size={22} />, g: '#38e1ff', title: 'Code review', text: 'Every scanner that fits a project, then an AI reviewer that checks the results and looks for what scanners miss.' },
-  { page: 'web', icon: <Globe size={22} />, g: '#8b6cff', title: 'Web scan', text: 'A site you own: headers, exposed files, known problems, and optional proofs. Signed in or out.' },
-  { page: 'api', icon: <Radar size={22} />, g: '#ff3d7f', title: 'API security', text: 'Load a Postman, OpenAPI or HAR file and see what the API gives away.' },
-  { page: 'audit', icon: <ShieldQuestion size={22} />, g: '#3ef0a8', title: 'Special audits', text: 'Only your changes, the code plus its live site, a whole portfolio, a cloud account or a server.' }
+  { page: 'review', icon: <FileSearch size={22} />, g: '#85e6c1', title: 'Code review', text: 'Every scanner that fits a project, then an AI reviewer that checks the results and looks for what scanners miss.' },
+  { page: 'web', icon: <Globe size={22} />, g: '#8fb3bf', title: 'Web scan', text: 'A site you own: headers, exposed files, known problems, and optional proofs. Signed in or out.' },
+  { page: 'api', icon: <Radar size={22} />, g: '#ff6575', title: 'API security', text: 'Load a Postman, OpenAPI or HAR file and see what the API gives away.' },
+  { page: 'audit', icon: <ShieldQuestion size={22} />, g: '#7fe0b0', title: 'Special audits', text: 'Only your changes, the code plus its live site, a whole portfolio, a cloud account or a server.' }
 ]
 
 const ALSO: { page: Page; icon: React.ReactNode; title: string }[] = [

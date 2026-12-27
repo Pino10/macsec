@@ -130,7 +130,7 @@ export default function Tools(): React.JSX.Element {
       <div className="panel">
         {agents.map((a) => (
           <div key={a.id} className="arsenal-row" data-on={a.installed || !!a.app}>
-            <span className="glyph" style={{ ['--g' as string]: a.id === 'claude' ? '#38e1ff' : a.id === 'codex' ? '#8b6cff' : a.id === 'burp' ? '#ff8a3d' : '#3ef0a8' }}>{a.id === 'claude' ? <Sparkles size={18} /> : a.id === 'codex' ? <Bot size={18} /> : a.id === 'lmstudio' ? <Cpu size={18} /> : <Terminal size={18} />}</span>
+            <span className="glyph" style={{ ['--g' as string]: a.id === 'claude' ? '#85e6c1' : a.id === 'codex' ? '#8fb3bf' : a.id === 'burp' ? '#f3a063' : '#7fe0b0' }}>{a.id === 'claude' ? <Sparkles size={18} /> : a.id === 'codex' ? <Bot size={18} /> : a.id === 'lmstudio' ? <Cpu size={18} /> : <Terminal size={18} />}</span>
             <div>
               <div className="row-title">
                 {a.name} {a.installed && <span className="tag tag-ok">{a.version ? `CLI ${a.version}` : 'Installed'}</span>} {a.app && (a.id === 'claude' || a.id === 'codex') && <span className="tag tag-ion">Desktop app</span>}
@@ -248,7 +248,7 @@ export default function Tools(): React.JSX.Element {
       <h2 className="section-title">Skills for Claude Code</h2>
       <div className="panel">
         <div className="arsenal-row" data-on>
-          <span className="glyph" style={{ ['--g' as string]: '#38e1ff' }}>
+          <span className="glyph" style={{ ['--g' as string]: '#85e6c1' }}>
             <Sparkles size={18} />
           </span>
           <div>
@@ -273,7 +273,7 @@ export default function Tools(): React.JSX.Element {
           </div>
         )}
         <div className="arsenal-row">
-          <span className="glyph" style={{ ['--g' as string]: '#8c95b8' }}>
+          <span className="glyph" style={{ ['--g' as string]: '#8a9d9c' }}>
             <FolderOpen size={18} />
           </span>
           <div>
@@ -285,7 +285,7 @@ export default function Tools(): React.JSX.Element {
           </button>
         </div>
         <div className="arsenal-row" data-on={claudeSkills}>
-          <span className="glyph" style={{ ['--g' as string]: '#38e1ff' }}>
+          <span className="glyph" style={{ ['--g' as string]: '#85e6c1' }}>
             <Sparkles size={18} />
           </span>
           <div>

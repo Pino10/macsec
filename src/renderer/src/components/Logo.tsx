@@ -8,12 +8,12 @@ export default function Logo({ size = 40, running = false }: { size?: number; ru
           <stop offset="1" stopColor="#05060d" />
         </linearGradient>
         <linearGradient id="lg-ion" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#38e1ff" />
-          <stop offset="1" stopColor="#8b6cff" />
+          <stop offset="0" stopColor="#85e6c1" />
+          <stop offset="1" stopColor="#8fb3bf" />
         </linearGradient>
         <linearGradient id="lg-sweep" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#38e1ff" stopOpacity="0" />
-          <stop offset="1" stopColor="#38e1ff" stopOpacity="0.6" />
+          <stop offset="0" stopColor="#85e6c1" stopOpacity="0" />
+          <stop offset="1" stopColor="#85e6c1" stopOpacity="0.6" />
         </linearGradient>
         <clipPath id="lg-hex">
           <path d="M512 214 L770 363 L770 661 L512 810 L254 661 L254 363 Z" />
@@ -29,7 +29,7 @@ export default function Logo({ size = 40, running = false }: { size?: number; ru
       </g>
       <circle cx="512" cy="512" r="104" fill="none" stroke="url(#lg-ion)" strokeWidth="40" />
       <circle cx="512" cy="512" r="46" fill="#9ff0ff" />
-      <circle cx="660" cy="396" r="30" fill="#ff3d7f" />
+      <circle cx="660" cy="396" r="30" fill="#ff6575" />
     </svg>
   )
 }

@@ -184,21 +184,21 @@ export default function WebScan(): React.JSX.Element {
         <FlowStep n={2} title="Signed out, or signed in too" help="Signed in, the scan reaches the pages only members see, and checks that private pages really need the login. The session is used by MacSec's own requests only: the scanner tools run signed out." state={valid ? (login === 'none' || signedIn ? 'done' : 'current') : 'todo'}>
           <div className="choices" role="radiogroup" aria-label="Sign-in">
             <button className="choice" role="radio" aria-checked={login === 'none'} onClick={() => setLogin('none')}>
-              <span className="ci" style={{ ['--g' as string]: '#8c95b8' }}>
+              <span className="ci" style={{ ['--g' as string]: '#8a9d9c' }}>
                 <UserX size={18} />
               </span>
               <strong>Signed out</strong>
               <span>What any visitor sees.</span>
             </button>
             <button className="choice" role="radio" aria-checked={login === 'browser'} onClick={() => setLogin('browser')}>
-              <span className="ci" style={{ ['--g' as string]: '#38e1ff' }}>
+              <span className="ci" style={{ ['--g' as string]: '#85e6c1' }}>
                 <LogIn size={18} />
               </span>
               <strong>Sign in through MacSec</strong>
               <span>A private window opens your site. Sign in as usual and close it; the login is kept for this scan only.</span>
             </button>
             <button className="choice" role="radio" aria-checked={login === 'paste'} onClick={() => setLogin('paste')}>
-              <span className="ci" style={{ ['--g' as string]: '#8b6cff' }}>
+              <span className="ci" style={{ ['--g' as string]: '#8fb3bf' }}>
                 <KeyRound size={18} />
               </span>
               <strong>Paste a cookie or token</strong>
