@@ -726,6 +726,7 @@ export interface Channels {
   'sessions:open-sources': { args: [string]; result: boolean }
   'ai:claude-skills': { args: [boolean | null]; result: { installed: boolean } }
   'sessions:list': { args: []; result: SessionInfo[] }
+  'findings:inbox': { args: []; result: FindingInboxItem[] }
   'overview:top': { args: []; result: import('./insights').TopFinding[] }
   'sessions:get': { args: [string]; result: SessionDetail }
   'sessions:owasp': { args: [string]; result: OwaspChecklistInfo }
@@ -897,6 +898,20 @@ export interface SavedProfile {
   /** Choices only: no target, no cookie, no token. */
   options: Record<string, unknown>
   createdAt: string
+}
+
+export interface FindingInboxItem {
+  sessionId: string
+  sessionTitle: string
+  kind: SessionKind
+  at: string
+  /** The asset this finding's run belongs to. */
+  assetKey: string
+  assetName: string
+  assetKind: AssetInfo['kind']
+  /** How well the finding is established, in the shared verification vocabulary. */
+  verification: 'confirmed' | 'likely' | 'suspected' | 'unverified' | 'ruled-out'
+  finding: Finding
 }
 
 export interface SearchHit {

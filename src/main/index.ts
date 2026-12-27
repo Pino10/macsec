@@ -26,6 +26,7 @@ import { dockerPath, localSites, startWebScan } from './webscan'
 import { bountyReport, ciWorkflow, compareFindings, preCommitHook, previousSession, sessionCsv, toDefectDojo, toSarif } from './exports'
 import { topFindings } from '../shared/insights'
 import { searchFindings } from './search'
+import { buildFindingInbox } from './inbox'
 import { COMMON_VHOSTS, probeVhosts, resolveForVhosts } from './vhosts'
 import { secondOpinion } from './secondopinion'
 import { pruneSessions, storageInfo } from './storage'
@@ -548,6 +549,7 @@ function registerIpc(): void {
     return { stack: p.stack, recommended: p.recommended, files: p.files, items: p.items.map((i) => ({ id: i.id, name: i.name, source: i.source, about: i.about, guides: i.guides })) }
   })
   handle('sessions:list', () => listSessions())
+  handle('findings:inbox', () => buildFindingInbox(listSessions(), (id) => sessionDetail(id).findings))
   // The few findings to fix first, across the newest finished test of every target.
   handle('overview:top', () => {
     const list = latestPerTarget(listSessions()).map((s) => {

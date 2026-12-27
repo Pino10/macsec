@@ -1,28 +1,28 @@
 import Logo from './Logo'
-import { Network, Bug,   ArrowDownToLine, Laptop, FileSearch, FolderGit2, Globe, History, LayoutDashboard, Plug, ScrollText, Settings, ShieldHalf, Cloud, Wrench, Smartphone, Radar, Boxes, Crosshair, PlusCircle, Command } from 'lucide-react'
+import { ArrowDownToLine, Boxes, Command, FolderGit2, History, LayoutDashboard, PlusCircle, Radar, Settings, ShieldHalf, Wrench } from 'lucide-react'
 import { Bell_ } from './Notifications'
 import { useApp, type Page } from '../store'
 
 type Item = { id: Page; label: string; icon: React.ReactNode }
 const I = 16
 export const GROUPS: { label: string | null; items: Item[] }[] = [
-  { label: null, items: [{ id: 'new', label: 'Start a test', icon: <PlusCircle size={I} /> }, { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={I} /> }, { id: 'projects', label: 'Projects', icon: <FolderGit2 size={I} /> }] },
   {
-    label: 'Run a test',
+    label: null,
     items: [
-      { id: 'review', label: 'Code review', icon: <FileSearch size={I} /> },
-      { id: 'web', label: 'Web scan', icon: <Globe size={I} /> },
-      { id: 'api', label: 'API security', icon: <Plug size={I} /> },
-      { id: 'recon', label: 'Recon', icon: <Radar size={I} /> },
-      { id: 'mobile', label: 'Mobile apps', icon: <Smartphone size={I} /> },
-      { id: 'mobsf', label: 'MobSF', icon: <Bug size={I} /> },
-      { id: 'ad', label: 'AD review', icon: <Network size={I} /> },
-      { id: 'audit', label: 'Cloud and servers', icon: <Cloud size={I} /> },
-      { id: 'impact', label: 'Controlled proofs', icon: <Crosshair size={I} /> },
-      { id: 'mac', label: 'This Mac', icon: <Laptop size={I} /> }
+      { id: 'overview', label: 'Workbench', icon: <LayoutDashboard size={I} /> },
+      { id: 'findings', label: 'Findings', icon: <ShieldHalf size={I} /> },
+      { id: 'coverage', label: 'Coverage', icon: <Radar size={I} /> },
+      { id: 'sessions', label: 'Runs', icon: <History size={I} /> },
+      { id: 'assets', label: 'Assets', icon: <Boxes size={I} /> }
     ]
   },
-  { label: 'Results', items: [{ id: 'sessions', label: 'Results', icon: <History size={I} /> }, { id: 'assets', label: 'Assets', icon: <Boxes size={I} /> }] }
+  {
+    label: 'Start',
+    items: [
+      { id: 'new', label: 'Start a check', icon: <PlusCircle size={I} /> },
+      { id: 'projects', label: 'Projects', icon: <FolderGit2 size={I} /> }
+    ]
+  }
 ]
 const FOOT: Item[] = [
   { id: 'plugins', label: 'Plugins', icon: <Wrench size={I} /> },

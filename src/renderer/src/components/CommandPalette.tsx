@@ -5,20 +5,28 @@ import { useApp, type Page } from '../store'
 import { kindName } from '../ui'
 
 const PAGES: { page: Page; label: string; icon: React.ReactNode }[] = [
-  { page: 'overview', label: 'Overview', icon: <ShieldHalf size={14} /> },
-  { page: 'new', label: 'Start a test', icon: <ArrowRight size={14} /> },
+  { page: 'overview', label: 'Workbench', icon: <ShieldHalf size={14} /> },
+  { page: 'findings', label: 'Findings', icon: <ShieldHalf size={14} /> },
+  { page: 'coverage', label: 'Coverage', icon: <ShieldHalf size={14} /> },
+  { page: 'new', label: 'Start a check', icon: <ArrowRight size={14} /> },
   { page: 'projects', label: 'Projects', icon: <FileSearch size={14} /> },
   { page: 'review', label: 'Code review', icon: <FileSearch size={14} /> },
   { page: 'web', label: 'Web scan', icon: <Globe size={14} /> },
   { page: 'api', label: 'API security', icon: <Globe size={14} /> },
+  { page: 'mobile', label: 'Mobile apps', icon: <Globe size={14} /> },
+  { page: 'mobsf', label: 'MobSF', icon: <Globe size={14} /> },
+  { page: 'ad', label: 'AD review', icon: <ShieldHalf size={14} /> },
   { page: 'recon', label: 'Recon', icon: <Globe size={14} /> },
   { page: 'audit', label: 'Special audits', icon: <ShieldHalf size={14} /> },
   { page: 'impact', label: 'Controlled proofs', icon: <ShieldHalf size={14} /> },
   { page: 'mac', label: 'This Mac', icon: <ShieldHalf size={14} /> },
-  { page: 'sessions', label: 'Results', icon: <FileSearch size={14} /> },
+  { page: 'sessions', label: 'Runs', icon: <FileSearch size={14} /> },
   { page: 'assets', label: 'Assets', icon: <ShieldHalf size={14} /> },
   { page: 'tools', label: 'Tools', icon: <Settings size={14} /> },
   { page: 'updates', label: 'Updates', icon: <Settings size={14} /> },
+  { page: 'logs', label: 'Logs', icon: <FileSearch size={14} /> },
+  { page: 'safety', label: 'Safety', icon: <ShieldHalf size={14} /> },
+  { page: 'plugins', label: 'Plugins', icon: <Settings size={14} /> },
   { page: 'settings', label: 'Settings', icon: <Settings size={14} /> }
 ]
 

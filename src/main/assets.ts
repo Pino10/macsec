@@ -5,6 +5,7 @@
  * so nothing new is stored.
  */
 import type { Action, AssetInfo, Finding, SessionInfo, Severity } from '../shared/types'
+import { assetKey } from '../shared/asset-key'
 export type { Action, AssetInfo }
 import { chainsOf } from './chains'
 import { postureScore } from '../shared/posture'
@@ -55,25 +56,6 @@ export function remediationPlan(findings: Finding[], top = 5): { actions: Action
 
 // ---------------------------------------------------------------- Assets
 
-
-const KIND: Record<string, AssetInfo['kind']> = { 'web-scan': 'site', 'api-scan': 'api', recon: 'domain', 'mobile-scan': 'app', 'code-review': 'project', audit: 'mac' }
-
-function hostOf(target: string): string {
-  try {
-    return new URL(/^https?:\/\//i.test(target) ? target : `https://${target}`).host.toLowerCase()
-  } catch {
-    return target.toLowerCase()
-  }
-}
-
-/** The asset a session belongs to: web, API and recon of the same host are one asset. */
-export function assetKey(s: Pick<SessionInfo, 'kind' | 'target' | 'title'>): { key: string; name: string; kind: AssetInfo['kind'] } {
-  if (s.kind === 'web-scan' || s.kind === 'api-scan' || s.kind === 'recon') {
-    const h = hostOf(s.target)
-    return { key: `host:${h}`, name: h, kind: s.kind === 'api-scan' ? 'api' : s.kind === 'recon' ? 'domain' : 'site' }
-  }
-  return { key: `${s.kind}:${s.target || s.title}`, name: s.title || s.target, kind: KIND[s.kind] ?? 'other' }
-}
 
 export function buildAssets(sessions: SessionInfo[], findingsOf: (id: string) => Finding[]): AssetInfo[] {
   const groups = new Map<string, { name: string; kind: AssetInfo['kind']; list: SessionInfo[] }>()

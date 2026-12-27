@@ -11,6 +11,8 @@ import CommandPalette from './components/CommandPalette'
 import JobsBar from './components/JobsBar'
 import { overall } from './components/LiveRun'
 import Overview from './pages/Overview'
+import Findings from './pages/Findings'
+import Coverage from './pages/Coverage'
 import Projects from './pages/Projects'
 import CodeReview from './pages/CodeReview'
 import WebScan from './pages/WebScan'
@@ -64,7 +66,7 @@ function EngineBar(): React.JSX.Element {
       </button>
       <span style={{ flex: 1 }} />
       <button className="btn btn-primary" onClick={() => setPage('new')}>
-        <Plus size={15} /> New test
+        <Plus size={15} /> Start a check
       </button>
     </header>
   )
@@ -139,6 +141,8 @@ function Shell(): React.JSX.Element {
               <UpdateBar />
               {page === 'new' && <NewTest />}
               {page === 'overview' && <Overview />}
+              {page === 'findings' && <Findings />}
+              {page === 'coverage' && <Coverage />}
               {page === 'updates' && <Updates />}
               {page === 'projects' && <Projects />}
               {page === 'review' && <CodeReview />}

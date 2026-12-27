@@ -1,4 +1,4 @@
-import { Boxes, ChevronRight, FileSearch, Globe, PlusCircle, Radar, ShieldQuestion, Smartphone, Wrench } from 'lucide-react'
+import { Boxes, Bug, ChevronRight, FileSearch, Globe, Network, PlusCircle, Radar, ShieldQuestion, Smartphone, Wrench } from 'lucide-react'
 import { useApp, type Page } from '../store'
 import { PageHead } from '../ui'
 import { ago, kindName } from '../ui'
@@ -13,6 +13,8 @@ const STARTS: { page: Page; icon: React.ReactNode; g: string; title: string; tex
 const ALSO: { page: Page; icon: React.ReactNode; title: string }[] = [
   { page: 'recon', icon: <Radar size={16} />, title: 'Recon a domain' },
   { page: 'mobile', icon: <Smartphone size={16} />, title: 'Check a mobile app' },
+  { page: 'ad', icon: <Network size={16} />, title: 'Review an AD domain' },
+  { page: 'mobsf', icon: <Bug size={16} />, title: 'MobSF' },
   { page: 'mac', icon: <Boxes size={16} />, title: 'Check this Mac' },
   { page: 'impact', icon: <ShieldQuestion size={16} />, title: 'Prove an impact' },
   { page: 'assets', icon: <Boxes size={16} />, title: 'See your assets' }
@@ -25,7 +27,7 @@ export default function NewTest(): React.JSX.Element {
   const recent = sessions.filter((s) => s.status !== 'running').slice(0, 4)
   return (
     <>
-      <PageHead title="Start a test" desc="Pick the kind of thing you want to check. Every test is read-only by default, saved as a result you can come back to, and explained in plain words.">
+      <PageHead title="Start a check" desc="Choose the surface you want to examine. Every check is read-only by default, kept as a run at its own evidence, and explained in plain words.">
         <button className="btn" onClick={() => setPage('tools')}>
           <Wrench size={14} /> Tools
         </button>

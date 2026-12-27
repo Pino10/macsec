@@ -44,8 +44,8 @@ export default function Overview(): React.JSX.Element {
     <>
       <div className="page-head">
         <div>
-          <h1 className="page-title">Overview</h1>
-          <p className="page-desc">Your security posture, from the latest test of each project, site and API. It changes when you test again or mark findings fixed, accepted or not a problem.</p>
+          <h1 className="page-title">Workbench</h1>
+          <p className="page-desc">What needs attention now, what changed since the last check, and what has not been tested. Built from the latest check of each target.</p>
         </div>
       </div>
 

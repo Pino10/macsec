@@ -19,6 +19,12 @@ import ReviewDesk from '../components/ReviewDesk'
 import { FixDiff, LeakHelp } from '../components/FixHelp'
 import { CodeView, Counts, Empty, KindIcon, PageHead, Sev, Spectrum, StepIcon, ago, duration, kindName } from '../ui'
 
+let pendingFinding: string | null = null
+/** Used by the Findings inbox so opening a finding lands on its evidence. */
+export function openFindingInSession(findingId: string): void {
+  pendingFinding = findingId
+}
+
 const reviewerName = (s: SessionInfo): string => ({ claude: 'Claude Code', 'claude-local': 'Claude Code on your model', codex: 'Codex', gemini: 'Gemini CLI', model: 'Your model', none: 'No AI' } as const)[s.reviewer ?? 'none'] ?? 'No AI'
 
 export default function Sessions(): React.JSX.Element {
@@ -39,13 +45,13 @@ export default function Sessions(): React.JSX.Element {
   if (openSession) return <SessionView id={openSession} onBack={() => showSession(null)} />
   return (
     <>
-      <PageHead title="Results" desc="Every test you ran, kept with its findings, the AI’s report and each tool’s raw output.">
+      <PageHead title="Runs" desc="Every check you ran, kept with its findings, the AI’s report and each tool’s raw output.">
         <button className="btn" onClick={() => void window.macsec.invoke('app:open-folder', 'sessions')}>
           <FolderOpen size={14} /> Open folder
         </button>
       </PageHead>
       {sessions.length === 0 ? (
-        <Empty title="No tests yet">Run a code review, web scan or API review and it appears here.</Empty>
+        <Empty title="No checks yet">Start a check and its run appears here.</Empty>
       ) : (
         <>
           <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
@@ -189,6 +195,15 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
   useEffect(() => {
     if (!findings.some((f) => f.id === sel)) setSel(findings[0]?.id ?? null)
   }, [findings, sel])
+  useEffect(() => {
+    if (!detail || !pendingFinding) return
+    const wanted = detail.findings.find((f) => f.id === pendingFinding)
+    pendingFinding = null
+    if (!wanted) return
+    if (wanted.verdict === 'false-positive') setShowFp(true)
+    setSel(wanted.id)
+    setTab('findings')
+  }, [detail])
 
   if (!detail) return <Empty title="Opening…" />
   const s = { ...detail, ...(live ?? {}) }
