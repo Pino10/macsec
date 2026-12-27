@@ -330,11 +330,11 @@ export default function WebScan(): React.JSX.Element {
           />
           <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
             <SwitchLine
-              on={autopilot}
+              on={autopilot && aiOn}
               disabled={!aiOn}
               onChange={() => setAutopilot(!autopilot)}
               label="Autopilot: the AI chooses what to test next"
-              help={aiOn ? 'After the normal steps, the AI reads what was found and picks up to 14 more checks from a fixed safe menu, in up to three rounds. MacSec runs each one with its own safety rules and proof. Tick it only for a site you may test.' : 'Choose an AI first. Without one, Autopilot cannot run.'}
+              help={aiOn ? 'On by default for an AI scan. After the normal steps, the AI reads what was found and picks up to 14 more checks from a fixed safe menu, in up to three rounds. MacSec runs each one with its own safety rules and proof. Turn it off to choose each extra check yourself.' : 'Choose an AI first. Without one, Autopilot cannot run.'}
             />
             <SwitchLine
               on={checklist}
