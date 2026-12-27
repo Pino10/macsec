@@ -211,7 +211,7 @@ Builds run on GitHub's own Macs. The app is ad-hoc signed (no Apple Developer ac
 - `shared/estimate.ts`: the scan and review estimators, used by the Web scan and Code review pages and tested in `tests/v42`.
 - Web scan: `pacing: 'gentle'`, a sticky summary bar, host-bound consent, stateful presets, the AI extras beside the reviewer, and sign-in expiry detection in the signed-in walk.
 - Code review: special audits moved out, the deep audit behind an advanced disclosure, scanner checkboxes and `skipHistory` (threaded through `ReviewRequest`, `validReview`, `planScanners` and `review.ts`).
-- Navigation: a `new` page (Start a test), the `CommandPalette` (Cmd+K), and session tabs filtered by kind.
+- Navigation: `overview` is the Workbench; primary pages are Cases, Findings, Coverage, Mobile apps, Lab, Runs and Assets. `new` is Start a check; the `CommandPalette` (Cmd+K) reaches every check page; sessions are filtered by kind. Checks can carry an optional `caseId` from the active Case selector (`settings.activeCaseId`).
 
 ### Added in 1.21
 
