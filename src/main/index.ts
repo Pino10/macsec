@@ -26,6 +26,7 @@ import { dockerPath, localSites, startWebScan } from './webscan'
 import { bountyReport, ciWorkflow, compareFindings, preCommitHook, previousSession, sessionCsv, toDefectDojo, toSarif } from './exports'
 import { topFindings } from '../shared/insights'
 import { searchFindings } from './search'
+import { assertCaseAllows, hostFromTarget } from './caseScope'
 import { buildFindingInbox } from './inbox'
 import { COMMON_VHOSTS, probeVhosts, resolveForVhosts } from './vhosts'
 import { secondOpinion } from './secondopinion'
@@ -944,7 +945,9 @@ function registerIpc(): void {
   handle('web:sites', () => localSites())
   handleStart('web:start', (req) => {
     try {
-      return startWebScan(validWeb(req))
+      const w = validWeb(req)
+      assertCaseAllows(w.target.kind === 'url' ? hostFromTarget(w.target.url) : undefined)
+      return startWebScan(w)
     } catch (e) {
       throw new ValidationError((e as Error).message)
     }
@@ -958,6 +961,7 @@ function registerIpc(): void {
       if (r.kind === 'full') {
         const site = typeof r.site === 'string' ? r.site.trim() : ''
         if (!/^https?:\/\/[^\s]+$/.test(site)) throw new ValidationError('Enter the site’s address.')
+        assertCaseAllows(hostFromTarget(site))
         return startAudit({ kind: 'full', path: allowedProject(r.path), site: new URL(site).href.replace(/\/$/, ''), reviewer: pick(r.reviewer, REVIEWERS, 'claude'), depth: pick(r.depth, ['quick', 'standard', 'deep'] as const, 'standard'), authorized: r.authorized === true })
       }
       if (r.kind === 'cloud') return startAudit({ kind: 'cloud', provider: pick((r as { provider?: unknown }).provider, ['azure', 'aws'] as const, 'azure'), reviewer: pick(r.reviewer, REVIEWERS, 'none') })
@@ -1163,6 +1167,7 @@ function registerIpc(): void {
     const r = (req ?? {}) as Partial<ReconRequest>
     if (typeof r.target !== 'string') throw new ValidationError('Enter a domain, such as example.com.')
     try {
+      assertCaseAllows(hostFromTarget(r.target))
       return startRecon({ target: r.target, depth: pick(r.depth, ['passive', 'standard', 'deep'] as const, 'standard'), reviewer: pick(r.reviewer, REVIEWERS, 'none'), authorized: r.authorized === true })
     } catch (e) {
       throw new ValidationError((e as Error).message)
@@ -1221,7 +1226,9 @@ function registerIpc(): void {
   })
   handleStart('api:start', (req) => {
     try {
-      return startApiScan(validApi(req))
+      const a = validApi(req)
+      assertCaseAllows(a.baseUrl ? hostFromTarget(a.baseUrl) : undefined)
+      return startApiScan(a)
     } catch (e) {
       throw new ValidationError((e as Error).message)
     }
