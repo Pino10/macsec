@@ -913,6 +913,8 @@ export interface FindingInboxItem {
   assetKey: string
   assetName: string
   assetKind: AssetInfo['kind']
+  /** The case this run was filed under, when one was active when it started. */
+  caseId?: string
   /** How well the finding is established, in the shared verification vocabulary. */
   verification: 'confirmed' | 'likely' | 'suspected' | 'unverified' | 'ruled-out'
   finding: Finding

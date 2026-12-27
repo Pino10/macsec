@@ -22,6 +22,7 @@ export function buildFindingInbox(sessions: SessionInfo[], findingsOf: (id: stri
         assetKey: asset.key,
         assetName: asset.name,
         assetKind: asset.kind,
+        ...(s.caseId ? { caseId: s.caseId } : {}),
         verification: verificationOf(finding),
         finding
       })

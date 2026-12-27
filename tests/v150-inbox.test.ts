@@ -13,13 +13,14 @@ const f = (id: string, severity: Finding['severity'], title: string, over: Parti
 describe('the cross-target Findings inbox', () => {
   it('uses the latest finished run per target, not old findings or its child runs', () => {
     const old = s({ id: 'old', kind: 'code-review', target: '/www/app', createdAt: '2026-12-01T00:00:00.000Z', title: 'App', children: [] })
-    const newest = s({ id: 'new', kind: 'code-review', target: '/www/app', createdAt: '2026-12-02T00:00:00.000Z', title: 'App', children: ['child'], counts: { critical: 1, high: 0, medium: 0, low: 0, info: 0 } })
+    const newest = s({ id: 'new', kind: 'code-review', target: '/www/app', createdAt: '2026-12-02T00:00:00.000Z', title: 'App', children: ['child'], caseId: 'case-1', counts: { critical: 1, high: 0, medium: 0, low: 0, info: 0 } })
     const child = s({ id: 'child', kind: 'web-scan', target: 'https://app.test', createdAt: '2026-12-02T00:00:00.000Z', children: [] })
     const rows = buildFindingInbox([newest, child, old], (id) =>
       id === 'new' ? [f('f-new', 'high', 'A new high', { confidence: 'confirmed', proof: {} as never })] : id === 'old' ? [f('f-old', 'critical', 'An old critical')] : [f('f-child', 'low', 'A child finding')]
     )
     expect(rows.map((r) => r.finding.id)).toEqual(['f-new'])
     expect(rows[0].sessionId).toBe('new')
+    expect(rows[0].caseId).toBe('case-1')
   })
 
   it('carries the verification vocabulary and sorts serious states first', () => {

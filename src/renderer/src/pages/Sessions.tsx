@@ -30,10 +30,14 @@ const reviewerName = (s: SessionInfo): string => ({ claude: 'Claude Code', 'clau
 export default function Sessions(): React.JSX.Element {
   const { sessions, openSession, showSession } = useApp()
   const [q, setQ] = useState('')
+  const [caseNames, setCaseNames] = useState<Record<string, string>>({})
   const [hits, setHits] = useState<SearchHit[]>([])
   const [kind, setKind] = useState<SessionInfo['kind'] | 'all'>('all')
   const list = sessions.filter((s) => (kind === 'all' || s.kind === kind) && (!q.trim() || `${s.title} ${s.target}`.toLowerCase().includes(q.toLowerCase())))
   // The same box searches inside every finding, not only the session titles.
+  useEffect(() => {
+    void window.macsec.invoke('impact:engagements').then((list) => setCaseNames(Object.fromEntries(list.map((e) => [e.id, e.client])))).catch(() => undefined)
+  }, [sessions])
   useEffect(() => {
     if (q.trim().length < 2) {
       setHits([])
@@ -76,7 +80,7 @@ export default function Sessions(): React.JSX.Element {
                     {s.title}
                   </span>
                   <span className="row-sub">
-                    {kindName(s.kind)} of {s.target.replace(/^https?:\/\//, '')}, {ago(s.createdAt)}, {reviewerName(s)}
+                    {kindName(s.kind)} of {s.target.replace(/^https?:\/\//, '')}, {ago(s.createdAt)}, {reviewerName(s)}{s.caseId && caseNames[s.caseId] ? ` · ${caseNames[s.caseId]}` : ''}
                   </span>
                 </span>
                 {s.status === 'running' ? (
@@ -144,6 +148,7 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
   const [onlyProven, setOnlyProven] = useState(false)
   const [tab, setTab] = useState<'findings' | 'paths' | 'owasp' | 'report' | 'run' | 'surface' | 'checklist' | 'desk'>('findings')
   const [sel, setSel] = useState<string | null>(null)
+  const [caseName, setCaseName] = useState('')
   const [sureDelete, setSureDelete] = useState(false)
   const [selecting, setSelecting] = useState(false)
   const [picked, setPicked] = useState<Set<string>>(new Set())
@@ -183,6 +188,10 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
   const live = sessions.find((s) => s.id === id)
   const now = useNow(live?.status === 'running')
 
+  useEffect(() => {
+    if (!detail?.caseId) { setCaseName(''); return }
+    void api.invoke('impact:engagements').then((list) => setCaseName(list.find((e) => e.id === detail.caseId)?.client ?? '')).catch(() => setCaseName(''))
+  }, [api, detail?.caseId])
   const stamp = `${live?.status}|${live?.steps.map((s) => `${s.status}${s.findings ?? ''}`).join(',')}`
   useEffect(() => {
     void api
@@ -234,7 +243,7 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
               {kindName(s.kind)} of <span className="mono">{s.target}</span>
               {', '}
               {new Date(s.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
-              {s.mode || s.depth ? `, ${s.mode ?? s.depth}` : ''}, {reviewerName(s)}
+              {s.mode || s.depth ? `, ${s.mode ?? s.depth}` : ''}, {reviewerName(s)}{s.caseId ? ` · Case: ${caseName || s.caseId}` : ''}
               {s.estimate && s.estimate.tokens > 0 ? `, AI estimate ${tokensText(s.estimate.tokens)} tokens${s.estimate.costUsd === null ? ' (included in your plan)' : s.estimate.costUsd === 0 ? ' (no cost)' : ` (about $${s.estimate.costUsd})`}` : ''}
             </div>
           </div>

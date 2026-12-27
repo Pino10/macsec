@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ChevronRight, Filter, Search } from 'lucide-react'
 import { VERIFICATION_TEXT, type Verification } from '@shared/verification'
 import type { FindingInboxItem, Severity } from '@shared/types'
+import type { Engagement } from '@shared/impact'
 import { useApp } from '../store'
 import { Empty, KindIcon, PageHead, Sev, ago, kindName } from '../ui'
 import { openFindingInSession } from './Sessions'
@@ -29,6 +30,13 @@ export default function Findings(): React.JSX.Element {
   const [view, setView] = useState<'open' | Verification | 'all'>('open')
   const [sev, setSev] = useState<Severity | 'all'>('all')
   const [q, setQ] = useState('')
+  const [caseFilter, setCaseFilter] = useState<'all' | 'none' | string>('all')
+  const [cases, setCases] = useState<Engagement[]>([])
+
+  useEffect(() => {
+    void window.macsec.invoke('impact:engagements').then(setCases).catch(() => setCases([]))
+  }, [sessions])
+  const caseName = useMemo(() => new Map(cases.map((e) => [e.id, e.client] as const)), [cases])
 
   useEffect(() => {
     let live = true
@@ -53,12 +61,14 @@ export default function Findings(): React.JSX.Element {
         if (view === 'open' && !isOpen(r)) return false
         if (view !== 'open' && view !== 'all' && r.verification !== view) return false
         if (sev !== 'all' && r.finding.severity !== sev) return false
+        if (caseFilter === 'none' && r.caseId) return false
+        if (caseFilter !== 'all' && caseFilter !== 'none' && r.caseId !== caseFilter) return false
         if (!text) return true
         const f = r.finding
-        return [f.title, f.tool, f.file ?? '', f.url ?? '', f.cwe ?? '', r.assetName, kindName(r.kind)].some((x) => x.toLowerCase().includes(text))
+        return [f.title, f.tool, f.file ?? '', f.url ?? '', f.cwe ?? '', r.assetName, kindName(r.kind), r.caseId ? caseName.get(r.caseId) ?? '' : ''].some((x) => x.toLowerCase().includes(text))
       })
       .sort((a, b) => (['critical', 'high', 'medium', 'low', 'info'].indexOf(a.finding.severity) - ['critical', 'high', 'medium', 'low', 'info'].indexOf(b.finding.severity)) || b.at.localeCompare(a.at))
-  }, [all, view, sev, q])
+  }, [all, view, sev, q, caseFilter, caseName])
 
   const filters: { id: 'open' | Verification | 'all'; label: string; n: number }[] = [
     { id: 'open', label: 'Open', n: open.length },
@@ -95,6 +105,11 @@ export default function Findings(): React.JSX.Element {
                 <Search size={14} style={{ position: 'absolute', left: 12, top: 13, color: 'var(--ink-3)' }} />
                 <input className="input" style={{ paddingLeft: 34 }} placeholder="Search title, asset, tool, file or CWE" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search findings" />
               </div>
+              {cases.length > 0 && <select className="input" aria-label="Case filter" value={caseFilter} onChange={(e) => setCaseFilter(e.target.value)} style={{ maxWidth: 220 }}>
+                <option value="all">Every case</option>
+                <option value="none">No case</option>
+                {cases.map((e) => <option key={e.id} value={e.id}>{e.client}</option>)}
+              </select>}
               <div className="chips" aria-label="Severity">
                 <button className="chip" aria-pressed={sev === 'all'} onClick={() => setSev('all')}>Any severity</button>
                 {SEVS.map((s) => <button key={s} className={`chip sev-chip ${s}`} aria-pressed={sev === s} onClick={() => setSev(s)}>{s}</button>)}
@@ -127,7 +142,7 @@ export default function Findings(): React.JSX.Element {
                     <span className="grow">
                       <span className="row-title" style={{ display: 'block' }}>{f.title}</span>
                       <span className="row-sub">
-                        {r.assetName} · {f.tool}{where ? ` · ${where}` : ''} · {ago(r.at)}
+                        {r.assetName} · {f.tool}{where ? ` · ${where}` : ''} · {ago(r.at)}{r.caseId && caseName.get(r.caseId) ? ` · ${caseName.get(r.caseId)}` : ''}
                       </span>
                     </span>
                     <span className={VER_TAG[r.verification]}>{VER[r.verification]}</span>
