@@ -51,9 +51,9 @@ export default function Settings(): React.JSX.Element {
           <div className="swatches" role="radiogroup" aria-label="Accent colour">
             {(
               [
-                ['ion', 'Ion blue', '#85e6c1'],
+                ['ion', 'Ion blue', '#9cf7b6'],
                 ['violet', 'Violet', '#a78bfa'],
-                ['green', 'Green', '#7fe0b0'],
+                ['green', 'Green', '#8ff4b8'],
                 ['amber', 'Amber', '#e7c16d'],
                 ['rose', 'Rose', '#ff7aa8']
               ] as const

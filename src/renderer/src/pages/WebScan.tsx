@@ -6,6 +6,7 @@ import { useApp } from '../store'
 import { FlowStep, PageHead, Seg, SwitchLine } from '../ui'
 import ReviewerChoice from '../components/ReviewerChoice'
 import ProfileBar from '../components/ProfileBar'
+import { takeWebLink } from '../intent'
 import Expectation from '../components/Expectation'
 
 export const MODES: { id: ScanMode; icon: React.ReactNode; title: string; text: string }[] = [
@@ -52,6 +53,13 @@ export default function WebScan(): React.JSX.Element {
   const { settings, act, busy, showSession, notify } = useApp()
   const api = window.macsec
   const [where, setWhere] = useState<'local' | 'url'>('local')
+  useEffect(() => {
+    const link = takeWebLink()
+    if (link) {
+      setWhere('url')
+      setUrl(link)
+    }
+  }, [])
   const [sites, setSites] = useState<LocalSite[]>([])
   const [site, setSite] = useState('')
   const [url, setUrl] = useState('')
@@ -193,7 +201,7 @@ export default function WebScan(): React.JSX.Element {
               <span>What any visitor sees.</span>
             </button>
             <button className="choice" role="radio" aria-checked={login === 'browser'} onClick={() => setLogin('browser')}>
-              <span className="ci" style={{ ['--g' as string]: '#85e6c1' }}>
+              <span className="ci" style={{ ['--g' as string]: '#9cf7b6' }}>
                 <LogIn size={18} />
               </span>
               <strong>Sign in through MacSec</strong>

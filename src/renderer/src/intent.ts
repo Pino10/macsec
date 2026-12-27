@@ -6,9 +6,23 @@ export function setAuditIntent(kind: AuditIntent): void {
   pendingAudit = kind
 }
 
-/** Reads and clears the pending intent. The next audit page mounts with this kind selected. */
+/** Reads the pending intent without consuming it; call clearAuditIntent after the page has read it. */
 export function takeAuditIntent(): AuditIntent | null {
-  const kind = pendingAudit
+  return pendingAudit
+}
+
+export function clearAuditIntent(): void {
   pendingAudit = null
-  return kind
+}
+
+let pendingLink: string | null = null
+
+export function setWebLink(url: string): void {
+  pendingLink = url
+}
+
+export function takeWebLink(): string | null {
+  const link = pendingLink
+  pendingLink = null
+  return link
 }

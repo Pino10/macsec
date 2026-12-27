@@ -12,10 +12,10 @@ import { openFindingInSession } from './Sessions'
 import ResultsTabs from '../components/ResultsTabs'
 
 const LAUNCH: { page: 'review' | 'web' | 'api' | 'audit'; icon: React.ReactNode; g: string; title: string; text: string }[] = [
-  { page: 'review', icon: <FileSearch size={20} />, g: '#85e6c1', title: 'Review code', text: 'Every scanner that fits, then an AI reviewer that checks their work.' },
+  { page: 'review', icon: <FileSearch size={20} />, g: '#9cf7b6', title: 'Review code', text: 'Every scanner that fits, then an AI reviewer that checks their work.' },
   { page: 'web', icon: <Globe size={20} />, g: '#8fb3bf', title: 'Scan a website', text: 'Headers, exposed files and thousands of known problems, read-only.' },
   { page: 'api', icon: <Plug size={20} />, g: '#ff6575', title: 'Check an API', text: 'Load a Postman or OpenAPI file and see what it gives away.' },
-  { page: 'audit', icon: <ShieldCheck size={20} />, g: '#7fe0b0', title: 'Special audits', text: 'Changes, cloud, servers or a whole project.' }
+  { page: 'audit', icon: <ShieldCheck size={20} />, g: '#8ff4b8', title: 'Special audits', text: 'Changes, cloud, servers or a whole project.' }
 ]
 const SEV_ORDER = ['critical', 'high', 'medium', 'low', 'info']
 const isOpen = (r: FindingInboxItem): boolean => r.verification !== 'ruled-out' && !r.finding.triage

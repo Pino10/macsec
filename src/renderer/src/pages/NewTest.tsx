@@ -1,7 +1,8 @@
-import { ChevronRight, Cloud, Crosshair, FileSearch, Globe, Laptop, Network, Plug, Radar, Server, ShieldHalf, Smartphone, Wrench } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, ChevronRight, Cloud, Crosshair, FileSearch, Globe, Laptop, Network, Plug, Radar, Server, ShieldHalf, Smartphone, Wrench } from 'lucide-react'
 import { useApp, type Page } from '../store'
 import { ago, kindName, PageHead } from '../ui'
-import { setAuditIntent, type AuditIntent } from '../intent'
+import { setAuditIntent, setWebLink, type AuditIntent } from '../intent'
 
 type Intent = {
   page: Page
@@ -16,7 +17,7 @@ type Intent = {
 
 const LIVE: Intent[] = [
   {
-    page: 'web', icon: <Globe size={22} />, g: '#85e6c1', title: 'Website or web app',
+    page: 'web', icon: <Globe size={22} />, g: '#9cf7b6', title: 'Website or web app',
     what: 'I have a link. Sometimes a login too.',
     bring: 'A URL; optional login, cookie or token',
     get: 'Headers, TLS, exposed files, known flaws and proof for real issues — ordered by what to fix first.'
@@ -37,7 +38,7 @@ const LIVE: Intent[] = [
 
 const CODE: Intent[] = [
   {
-    page: 'review', icon: <FileSearch size={22} />, g: '#85e6c1', title: 'Source code or repo',
+    page: 'review', icon: <FileSearch size={22} />, g: '#9cf7b6', title: 'Source code or repo',
     what: 'I have code to read before it ships.',
     bring: 'A folder, GitHub repo or Azure repo',
     get: 'Secrets, vulnerable packages, risky config — then an AI reviewer for what scanners miss.'
@@ -49,7 +50,7 @@ const CODE: Intent[] = [
     get: 'Weak settings, secrets, hardening gaps, MASVS coverage — plus optional phone testing.'
   },
   {
-    page: 'audit', audit: 'full', icon: <ShieldHalf size={22} />, g: '#7fe0b0', title: 'Full audit',
+    page: 'audit', audit: 'full', icon: <ShieldHalf size={22} />, g: '#8ff4b8', title: 'Full audit',
     what: 'I have code and a live site.',
     bring: 'A project and its site',
     get: 'A code review and web scan in one report, joined: the route in the code and the page that proves it.'
@@ -85,7 +86,7 @@ const MORE: Intent[] = [
 
 const SMALL: Intent[] = [
   {
-    page: 'audit', audit: 'changes', icon: <ShieldHalf size={18} />, g: '#85e6c1', title: 'Review only my changes',
+    page: 'audit', audit: 'changes', icon: <ShieldHalf size={18} />, g: '#9cf7b6', title: 'Review only my changes',
     what: 'A branch before merging.', bring: 'A Git project', get: 'Claude Code’s own security review of the current branch.'
   },
   {
@@ -107,6 +108,7 @@ const GROUPS: { n: string; title: string; hint: string; items: Intent[] }[] = [
 /** The front door: what do you want to test? Every choice says what it needs and what you get. */
 export default function NewTest(): React.JSX.Element {
   const { setPage, showSession, sessions, tools } = useApp()
+  const [link, setLink] = useState('')
   const missing = tools.filter((t) => !t.installed && t.method !== 'app').length
   const recent = sessions.filter((s) => s.status !== 'running').slice(0, 4)
 
@@ -153,6 +155,32 @@ export default function NewTest(): React.JSX.Element {
           <button className="btn btn-sm" onClick={() => setPage('tools')}>Open Tools</button>
         </div>
       )}
+
+      <form
+        className="link-start"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const raw = link.trim()
+          if (!raw) return
+          setWebLink(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`)
+          setPage('web')
+        }}
+      >
+        <span className="link-start-icon"><Globe size={18} /></span>
+        <div className="grow">
+          <strong>Have a link already?</strong>
+          <span className="hint">Paste it here. You will confirm permission and can add a login on the next screen.</span>
+        </div>
+        <input
+          className="input mono"
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+          placeholder="https://staging.example.com"
+          aria-label="Website address"
+          spellCheck={false}
+        />
+        <button className="btn btn-primary" disabled={!link.trim()}>Open <ArrowRight size={14} /></button>
+      </form>
 
       {GROUPS.map((g) => (
         <section key={g.n} className="intent-section">

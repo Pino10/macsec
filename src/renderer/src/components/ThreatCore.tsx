@@ -23,7 +23,7 @@ export default function ThreatCore({ counts, size = 300, running = false, label 
     offset += len + gap
     return a
   })
-  const glow = score >= 90 ? '#85e6c1' : score >= 70 ? '#91c0c8' : score >= 45 ? '#e7c16d' : '#ff6575'
+  const glow = score >= 90 ? '#9cf7b6' : score >= 70 ? '#91c0c8' : score >= 45 ? '#e7c16d' : '#ff6575'
   const id = `core${size}`
   return (
     <div className="core" style={{ width: size, height: size }} role="img" aria-label={`Security posture ${hasData ? score : 'unknown'} out of 100`}>
@@ -40,7 +40,7 @@ export default function ThreatCore({ counts, size = 300, running = false, label 
           </radialGradient>
           <linearGradient id={`${id}-sweep`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#8fb3bf" stopOpacity="0" />
-            <stop offset="1" stopColor="#85e6c1" stopOpacity="0.28" />
+            <stop offset="1" stopColor="#9cf7b6" stopOpacity="0.28" />
           </linearGradient>
           <filter id={`${id}-blur`}>
             <feGaussianBlur stdDeviation={size * 0.012} />
@@ -63,7 +63,7 @@ export default function ThreatCore({ counts, size = 300, running = false, label 
               <circle cx={c} cy={c} r={r} fill="none" stroke={COLORS[a.k]} strokeWidth={size * 0.028} strokeDasharray={`${a.len} ${circ}`} strokeDashoffset={-a.offset} strokeLinecap="round" />
             </g>
           ))}
-          {total === 0 && hasData && <circle cx={c} cy={c} r={r} fill="none" stroke="#7fe0b0" strokeWidth={size * 0.028} strokeOpacity="0.8" />}
+          {total === 0 && hasData && <circle cx={c} cy={c} r={r} fill="none" stroke="#8ff4b8" strokeWidth={size * 0.028} strokeOpacity="0.8" />}
         </g>
         {/* Glass sphere */}
         <circle cx={c} cy={c} r={size * 0.33} fill={`url(#${id}-sphere)`} stroke="#ffffff" strokeOpacity="0.12" />
@@ -71,7 +71,7 @@ export default function ThreatCore({ counts, size = 300, running = false, label 
         {running && (
           <g className="sweep">
             <path d={`M ${c} ${c} L ${c + size * 0.33} ${c} A ${size * 0.33} ${size * 0.33} 0 0 0 ${c + size * 0.33 * Math.cos(-0.5)} ${c + size * 0.33 * Math.sin(-0.5)} Z`} fill={`url(#${id}-sweep)`} />
-            <line x1={c} y1={c} x2={c + size * 0.33} y2={c} stroke="#85e6c1" strokeOpacity="0.5" strokeWidth="1" />
+            <line x1={c} y1={c} x2={c + size * 0.33} y2={c} stroke="#9cf7b6" strokeOpacity="0.5" strokeWidth="1" />
           </g>
         )}
       </svg>

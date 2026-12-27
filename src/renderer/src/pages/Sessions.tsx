@@ -228,6 +228,25 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
   const openBy = (k: Severity): number => openList.filter((f) => f.severity === k).length
   const total = openList.length
   const proven = openList.filter((f) => f.confidence === 'confirmed').length
+
+  const nextKind = (() => {
+    switch (s.kind) {
+      case 'code-review':
+        return 'Next: open the strongest finding and use Fix with Claude Code to make the change, then test again.'
+      case 'web-scan':
+        return 'Next: read the proof, re-test after the fix, and ask a second AI when a finding is uncertain.'
+      case 'api-scan':
+        return 'Next: open an endpoint finding and its request. Re-test it after the fix or ask a second AI if it is uncertain.'
+      case 'mobile-scan':
+        return 'Next: open MASVS coverage for the gaps, then use phone testing for anything that needs runtime proof.'
+      case 'recon':
+        return 'Next: use “Scan this site” to turn the first live host and the pages already found into a web scan.'
+      case 'audit':
+        return 'Next: open the child runs to see the code and live evidence side by side.'
+      default:
+        return 'Next: open a finding to read its proof, then re-test when it has been fixed.'
+    }
+  })()
   const hiddenInfo = !sevs.has('info') ? openList.filter((f) => f.severity === 'info' && (cat === 'all' || f.category === cat)).length : 0
 
   return (
@@ -375,6 +394,7 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
                 ? 'Read the coverage or the report below to see what was checked. New evidence changes this summary.'
                 : `${openBy('critical')} critical, ${openBy('high')} high. ${proven ? `${proven} ${proven === 1 ? 'has a proof' : 'have a proof'}.` : 'None has a proof yet — check the finding before you act.'} Start with the first finding; its evidence is beside it.`}
             </p>
+            <p className="result-next">{nextKind}</p>
           </div>
         </div>
       )}

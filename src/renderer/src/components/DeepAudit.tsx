@@ -42,7 +42,7 @@ export default function DeepAudit({ engine, onEngine, ai, onAi, projectPath }: {
     <div className="deep">
       <div className="choices two-up" role="radiogroup" aria-label="How thorough">
         <button className="choice" role="radio" aria-checked={!engine} onClick={() => onEngine(null)}>
-          <span className="ci" style={{ ['--g' as string]: '#85e6c1' }}>
+          <span className="ci" style={{ ['--g' as string]: '#9cf7b6' }}>
             <Sparkles size={18} />
           </span>
           <strong>Standard review</strong>

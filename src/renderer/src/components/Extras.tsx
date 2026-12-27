@@ -101,7 +101,7 @@ export function Integrations(): React.JSX.Element {
   return (
     <div className="panel">
       <div className="arsenal-row" data-on={info.mcp.enabled}>
-        <span className="glyph" style={{ ['--g' as string]: '#85e6c1' }}>
+        <span className="glyph" style={{ ['--g' as string]: '#9cf7b6' }}>
           <Plug size={18} />
         </span>
         <div>

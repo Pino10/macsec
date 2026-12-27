@@ -95,7 +95,7 @@ export default function Updates(): React.JSX.Element {
       <h2 className="section-title">Scanners</h2>
       <div className="panel">
         <div className="row">
-          <span className="glyph" style={{ ['--g' as string]: '#85e6c1' }}>
+          <span className="glyph" style={{ ['--g' as string]: '#9cf7b6' }}>
             <Wrench size={18} />
           </span>
           <div className="grow">
