@@ -1,3 +1,13 @@
+## 1.52.0: clarify by intent
+
+The front door now asks the question every new user is actually asking: **what do you want to test?**
+
+- **A new Start screen is the landing page.** It offers a website or web app, API, domain, source code, mobile app, full audit, cloud account, servers and ports, Active Directory, this Mac, change review, portfolio sweep and controlled proof — grouped in plain language.
+- **Every intent says what you bring and what you get.** Cards show the required input and the concrete result. Once chosen, the page repeats the promise in a “You bring / You get” strip.
+- **The rail is small again.** Start, Results and Projects are the main destinations. Results has tabs for Priority, Findings, Coverage, Runs, Assets and Scopes — no more guessing which noun is yours.
+- **Results speak the same language.** Each finished run opens with a “What you got” summary: open findings, severity, proven count and the next thing to do.
+- **Special audits are reachable again.** Full audit, change review, portfolio sweep, cloud account and servers/ports all appear in one audit chooser, with the selected card starting its kind directly.
+- **Direct keyword shortcuts:** `⌘1` Start, `⌘2` Results, `⌘3` Projects.
 ## 1.51.0: FIELD TERMINAL
 
 The whole app has one new visual language: quieter, darker, more deliberate, built to feel like a private security terminal rather than a control panel.
