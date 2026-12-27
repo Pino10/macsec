@@ -19,7 +19,8 @@ on:
 
 jobs:
   build-mac:
-    runs-on: ${{ vars.MAC_RUNNER == 'self-hosted' && fromJSON('["self-hosted","macOS","ARM64"]') || 'macos-latest' }}
+    # macos-latest is the default. macos-15-intel is a fallback when the ARM pool is saturated.
+    runs-on: ${{ vars.MAC_RUNNER == 'self-hosted' && fromJSON('["self-hosted","macOS","ARM64"]') || vars.MAC_RUNNER_LABEL || 'macos-latest' }}
     permissions:
       contents: write
     steps:
@@ -41,14 +42,16 @@ jobs:
 
       - name: The command line works
         run: |
-          APP="dist/mac-arm64/MacSec.app/Contents/MacOS/MacSec"
+          if [ "$(uname -m)" = "arm64" ]; then APPDIR="dist/mac-arm64"; else APPDIR="dist/mac"; fi
+          APP="$APPDIR/MacSec.app/Contents/MacOS/MacSec"
           "$APP" --headless help | head -3
           "$APP" --headless bench
           echo "The headless command line answered."
 
       - name: Check the signature and that the app starts
         run: |
-          APP="dist/mac-arm64/MacSec.app"
+          if [ "$(uname -m)" = "arm64" ]; then APPDIR="dist/mac-arm64"; else APPDIR="dist/mac"; fi
+          APP="$APPDIR/MacSec.app"
           codesign --verify --deep --strict --verbose=2 "$APP"
           # Launch the real app and make sure it is still running after 20 seconds.
           "$APP/Contents/MacOS/MacSec" > app.log 2>&1 &
