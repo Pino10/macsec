@@ -1,3 +1,10 @@
+## 1.50.1: the workbench does the work
+
+- **Quick access is back.** Workbench now has a Jump straight in row for Web scan, Code review, API security and Mobile apps. The cleaner rail stays, but the common jobs are one click away again.
+- **Findings are actionable.** Each finding row now has **Re-test** (repeat the stored proof and see the answer now) and **Second AI** (a fresh session tries to disprove it). The inbox refreshes in place and shows the saved retest and second-opinion states.
+- **AI Autopilot is on by default for an AI web scan.** When a reviewer is configured, Standard/Thorough Web scans let the AI pick the next checks from MacSec’s fixed safe menu after the normal scan. It is still limited to three rounds and fourteen checks, every check still has its own proof and safety rules, and the authorization tick still applies. Turn the switch off to choose each extra check yourself.
+- **No silent change when no AI is configured.** The Autopilot switch shows off and disabled until a reviewer is chosen.
+
 ## 1.50.0: the research workbench
 
 This is the MacSec makeover: the same engine and safety model, arranged around what a working security professional does next.
