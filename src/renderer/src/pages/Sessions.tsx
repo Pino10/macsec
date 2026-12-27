@@ -18,6 +18,7 @@ import SurfaceGraph from '../components/SurfaceGraph'
 import ReviewDesk from '../components/ReviewDesk'
 import { FixDiff, LeakHelp } from '../components/FixHelp'
 import { CodeView, Counts, Empty, KindIcon, PageHead, Sev, Spectrum, StepIcon, ago, duration, kindName } from '../ui'
+import ResultsTabs from '../components/ResultsTabs'
 
 let pendingFinding: string | null = null
 /** Used by the Findings inbox so opening a finding lands on its evidence. */
@@ -54,8 +55,9 @@ export default function Sessions(): React.JSX.Element {
           <FolderOpen size={14} /> Open folder
         </button>
       </PageHead>
+      <ResultsTabs current="sessions" />
       {sessions.length === 0 ? (
-        <Empty title="No checks yet">Start a check and its run appears here.</Empty>
+        <Empty title="No checks yet">Start a test and its run appears here.</Empty>
       ) : (
         <>
           <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
@@ -225,6 +227,7 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
   const openList = detail.findings.filter((f) => !f.triage && f.verdict !== 'false-positive')
   const openBy = (k: Severity): number => openList.filter((f) => f.severity === k).length
   const total = openList.length
+  const proven = openList.filter((f) => f.confidence === 'confirmed').length
   const hiddenInfo = !sevs.has('info') ? openList.filter((f) => f.severity === 'info' && (cat === 'all' || f.category === cat)).length : 0
 
   return (
@@ -359,6 +362,20 @@ function SessionView({ id, onBack }: { id: string; onBack: () => void }): React.
           <span>
             <strong>The AI review did not finish, so these are raw scanner results.</strong> Expect false alarms, and problems only a reviewer would see are missing. {s.steps.find((x) => x.id === 'ai')?.detail} Press Test again to retry.
           </span>
+        </div>
+      )}
+
+      {!running && (
+        <div className="result-brief" role="status">
+          <span>WHAT YOU GOT</span>
+          <div>
+            <strong>{total === 0 ? 'Nothing open in this result.' : `${total} open finding${total === 1 ? '' : 's'} to work through.`}</strong>
+            <p>
+              {total === 0
+                ? 'Read the coverage or the report below to see what was checked. New evidence changes this summary.'
+                : `${openBy('critical')} critical, ${openBy('high')} high. ${proven ? `${proven} ${proven === 1 ? 'has a proof' : 'have a proof'}.` : 'None has a proof yet — check the finding before you act.'} Start with the first finding; its evidence is beside it.`}
+            </p>
+          </div>
         </div>
       )}
 

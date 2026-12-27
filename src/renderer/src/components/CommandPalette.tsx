@@ -5,12 +5,12 @@ import { useApp, type Page } from '../store'
 import { kindName } from '../ui'
 
 const PAGES: { page: Page; label: string; icon: React.ReactNode }[] = [
-  { page: 'overview', label: 'Workbench', icon: <ShieldHalf size={14} /> },
-  { page: 'cases', label: 'Cases', icon: <ShieldHalf size={14} /> },
+  { page: 'overview', label: 'Results', icon: <ShieldHalf size={14} /> },
+  { page: 'cases', label: 'Scopes', icon: <ShieldHalf size={14} /> },
   { page: 'findings', label: 'Findings', icon: <ShieldHalf size={14} /> },
   { page: 'coverage', label: 'Coverage', icon: <ShieldHalf size={14} /> },
   { page: 'lab', label: 'Lab', icon: <ShieldHalf size={14} /> },
-  { page: 'new', label: 'Start a check', icon: <ArrowRight size={14} /> },
+  { page: 'new', label: 'Start a test', icon: <ArrowRight size={14} /> },
   { page: 'projects', label: 'Projects', icon: <FileSearch size={14} /> },
   { page: 'review', label: 'Code review', icon: <FileSearch size={14} /> },
   { page: 'web', label: 'Web scan', icon: <Globe size={14} /> },

@@ -6,6 +6,7 @@ import { latestPerTarget } from '@shared/latest'
 import { useApp } from '../store'
 import { Empty, PageHead, ago, kindName } from '../ui'
 import type { Page } from '../store'
+import ResultsTabs from '../components/ResultsTabs'
 
 type Surface = { id: string; label: string; kinds: SessionKind[]; page: Page; note: string }
 const SURFACES: Surface[] = [
@@ -40,8 +41,9 @@ export default function Coverage(): React.JSX.Element {
   return (
     <>
       <PageHead title="Coverage" desc="What has actually been checked, and what has not. A blank cell is not a pass mark: it means no finished check of that kind exists for this asset. Coverage is built from the newest finished check of each target.">
-        <button className="btn btn-primary" onClick={() => setPage('new')}>Start a check <ArrowRight size={14} /></button>
+        <button className="btn btn-primary" onClick={() => setPage('new')}>Start a test <ArrowRight size={14} /></button>
       </PageHead>
+      <ResultsTabs current="coverage" />
 
       {board.length === 0 ? (
         <Empty title="No coverage yet">Run a code review, web scan, API check or another check. It will appear here as the first row.</Empty>

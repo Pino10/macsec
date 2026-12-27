@@ -8,16 +8,20 @@
 
 <p align="center"><img src="docs/live.png" width="860" alt="A web scan running, with live progress and tool output"></p>
 
-## Start here: the workbench
+## Start here: what do you want to test?
 
-MacSec opens on the **Workbench**. It is an action queue, not a score: open findings, untested coverage, active cases and running checks come first. The score core is still there, but it is a summary, not the answer.
+MacSec opens on **Start**. It asks one question in plain language: *what do you want to test?* Choose a website or web app, API, domain, source code, mobile app, full audit, cloud account, servers, Active Directory or this Mac. Each choice says what you bring and what you get before anything runs.
 
-- **Cases** — the authorized scope. Each case holds the client or programme, authority, hosts, window, budget and allowed impact. The **Case** selector in the top bar files new checks under that case and enforces its hosts for website, API, recon and full-site checks. A Case dossier shows its checks and controlled-proof history.
-- **Findings** — the cross-case inbox. Every target's latest finished check feeds it, with verification states: Confirmed, Likely, Suspected, Unverified or Ruled out. Click a finding to open the evidence in its run.
-- **Coverage** — a grid of what has actually been checked and what has not. A blank cell says “not tested”; it is not a pass mark.
-- **Mobile apps** — one hub for app checks (source or APK/AAB/IPA), MASVS coverage, phone testing and the full MobSF analyzer.
-- **Lab** — scanners, skills, plugins, updates, logs and safety in one place.
-- **Runs** — every check with its findings, report and raw output. The old scanner-by-scanner menu is still available through **Start a check** and `⌘K`, without cluttering the rail.
+- **Start a test** — the landing page. Goal-based cards with no internal scanner vocabulary. Every card links to the right flow, with optional advanced audit types such as cloud, servers, change review and portfolio sweep.
+- **Results** — one place for your evidence, with tabs: **Priority**, **Findings**, **Coverage**, **Runs**, **Assets** and **Scopes**.
+  - **Priority** is the action queue: what needs attention, what changed, and what is untested.
+  - **Findings** is the cross-case inbox. Every target's latest finished check feeds it, with verification states: Confirmed, Likely, Suspected, Unverified or Ruled out. Click a finding to open the evidence in its run.
+  - **Coverage** is the grid of what was actually checked and what was not. A blank cell says “not tested”; it is not a pass mark.
+  - **Scopes** holds the authorized cases: client or programme, authority, hosts, window, budget and allowed impact. The **Case** selector in the top bar files new checks and enforces host scope. A scope dossier shows its checks and proof history.
+  - **Runs** keeps every check with its findings, report and raw output; **Assets** groups the latest state by target.
+- **Lab** — scanners, skills, plugins, updates, logs and safety in one place; **Tools** manages installs.
+- **Projects** — your local, GitHub and Azure repositories and the `www` folder.
+- The old scanner-by-scanner menu is still available through **Start**, the Results tabs and `⌘K`.
 
 ## What it does
 

@@ -5,6 +5,7 @@ import { useApp } from '../store'
 import { FlowStep, PageHead, Seg } from '../ui'
 import ReviewerChoice from '../components/ReviewerChoice'
 import { MODES } from './WebScan'
+import Expectation from '../components/Expectation'
 
 const FORMAT = { postman: 'Postman collection', openapi: 'OpenAPI', swagger: 'Swagger', har: 'Recorded traffic (HAR)', burp: 'Burp export' }
 const API_MODES = MODES.map((m) => ({ ...m, text: m.id === 'quick' ? 'Reviews the file and makes ordinary requests to 25 endpoints.' : m.id === 'standard' ? 'Up to 120 endpoints, plus Nuclei’s checks for exposed docs and settings.' : 'Up to 500 endpoints, everything included.' }))
@@ -32,6 +33,7 @@ export default function ApiSecurity(): React.JSX.Element {
   return (
     <>
       <PageHead title="API security" desc="Load the file that describes your API. MacSec reviews what it says, then makes ordinary GET requests signed in as you to see what the API gives away. Nothing is sent that could change data." />
+      <Expectation bring="OpenAPI, Postman, Swagger or HAR." get="Endpoint checks signed in as you: open access, sensitive fields, CORS and header gaps." />
       <div className="flow">
         <FlowStep n={1} title="The API" help="A Postman collection, an OpenAPI or Swagger file, or a HAR recording from your browser." state={spec ? 'done' : 'current'}>
           {spec ? (

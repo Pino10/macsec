@@ -70,7 +70,7 @@ function EngineBar(): React.JSX.Element {
       <span style={{ flex: 1 }} />
       <CaseSelector />
       <button className="btn btn-primary" onClick={() => setPage('new')}>
-        <Plus size={15} /> Start a check
+        <Plus size={15} /> Start a test
       </button>
     </header>
   )

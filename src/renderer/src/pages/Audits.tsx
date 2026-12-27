@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { takeAuditIntent } from '../intent'
 import { Cloud, GitCompareArrows, Layers3, LogIn, Radar, Server, ShieldHalf } from 'lucide-react'
 import type { LocalProject, LocalSite, ReviewDepth, Reviewer } from '@shared/types'
 import { useApp } from '../store'
@@ -22,11 +23,11 @@ const AUDITS: { id: Kind; g: string; icon: React.ReactNode; title: string; text:
  * offers "Just my changes" and "Code and its live site". `kinds` limits what this shows; with one
  * kind there is no picker.
  */
-export function AuditFlow({ kinds, start = 'Start' }: { kinds: Kind[]; start?: string }): React.JSX.Element {
+export function AuditFlow({ kinds, start = 'Start', initialKind }: { kinds: Kind[]; start?: string; initialKind?: Kind }): React.JSX.Element {
   const { settings, act, busy, showSession } = useApp()
   const api = window.macsec
-  const [kind, setKind] = useState<Kind>(kinds[0])
-  useEffect(() => setKind(kinds[0]), [kinds])
+  const [kind, setKind] = useState<Kind>(initialKind && kinds.includes(initialKind) ? initialKind : kinds[0])
+  useEffect(() => setKind(initialKind && kinds.includes(initialKind) ? initialKind : kinds[0]), [kinds, initialKind])
   const [projects, setProjects] = useState<LocalProject[]>([])
   const [sites, setSites] = useState<LocalSite[]>([])
   const [path, setPath] = useState('')
@@ -261,13 +262,14 @@ export function AuditFlow({ kinds, start = 'Start' }: { kinds: Kind[]; start?: s
   )
 }
 
-/** Cloud and servers: a cloud account or a server you own, read-only. */
+/** All the bigger jobs: full audit, change review, portfolio sweep, cloud account or servers. */
 export default function Audits(): React.JSX.Element {
+  const [initial] = useState<AuditKind | null>(() => takeAuditIntent())
   return (
     <>
-      <PageHead title="Cloud and servers" desc="Check a cloud account against best practice, or the open ports of a server you own. Both only read: nothing is signed into, guessed or changed." />
-      <AuditFlow kinds={CLOUD_KINDS} start="Start check" />
+      <PageHead title="Security audits" desc="Choose the job that fits: a full code-and-site audit, only your changes, a portfolio sweep, a cloud account or servers and ports. Every one only reads your targets." />
+      <AuditFlow kinds={ALL_KINDS} start="Start audit" initialKind={initial ?? undefined} />
     </>
   )
 }
-const CLOUD_KINDS: Kind[] = ['cloud', 'server']
+const ALL_KINDS: Kind[] = ['full', 'portfolio', 'changes', 'cloud', 'server']

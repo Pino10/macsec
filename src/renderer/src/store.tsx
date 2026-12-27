@@ -64,7 +64,7 @@ export const cleanError = (e: unknown): string =>
     .replace(/^Error: /, '')
 
 export function AppProvider({ children }: { children: React.ReactNode }): React.JSX.Element {
-  const [page, setPageState] = useState<Page>('overview')
+  const [page, setPageState] = useState<Page>('new')
   const [openSession, setOpenSession] = useState<string | null>(null)
   const [preset, setPreset] = useState<PresetSource | null>(null)
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null)

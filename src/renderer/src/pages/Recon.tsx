@@ -4,6 +4,7 @@ import type { Reviewer, ToolInfo } from '@shared/types'
 import { useApp } from '../store'
 import { FlowStep, PageHead } from '../ui'
 import ReviewerChoice from '../components/ReviewerChoice'
+import Expectation from '../components/Expectation'
 
 const local = (t: string): boolean => /\.(test|localhost)$/.test(t.trim().replace(/^https?:\/\//, '').replace(/[/:].*$/, ''))
 
@@ -22,6 +23,7 @@ export default function Recon(): React.JSX.Element {
   return (
     <>
       <PageHead title="Recon" desc="Map what a domain exposes before you test it: subdomains, live hosts and what they run, old URLs and parameters, JavaScript source maps, endpoints and keys, and files that should not be public. Read-only: nothing is attacked." />
+      <Expectation bring="One domain you own." get="Subdomains, live hosts, old URLs, endpoints and keys left in JavaScript. Read-only; nothing is attacked." />
       <div className="flow">
         <FlowStep n={1} title="Which domain" help="Its subdomains are included. Nothing outside it is touched." state={valid ? 'done' : 'current'}>
           <input className="input mono" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="example.com" aria-label="Domain" />

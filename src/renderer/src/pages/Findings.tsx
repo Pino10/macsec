@@ -6,6 +6,7 @@ import type { Engagement } from '@shared/impact'
 import { useApp } from '../store'
 import { Empty, KindIcon, PageHead, Sev, ago, kindName } from '../ui'
 import { openFindingInSession } from './Sessions'
+import ResultsTabs from '../components/ResultsTabs'
 
 const VER: Record<Verification, string> = {
   confirmed: 'Confirmed',
@@ -84,8 +85,9 @@ export default function Findings(): React.JSX.Element {
   return (
     <>
       <PageHead title="Findings" desc="The latest finding for every target and check. The state comes before the score: confirmed, likely, suspected or not checked yet. Open one to read the evidence in its run.">
-        <button className="btn btn-primary" onClick={() => setPage('new')}>Start a check <ArrowRight size={14} /></button>
+        <button className="btn btn-primary" onClick={() => setPage('new')}>Start a test <ArrowRight size={14} /></button>
       </PageHead>
+      <ResultsTabs current="findings" />
 
       {rows === null ? (
         <Empty title="Loading findings…">Reading the latest finished check of each target.</Empty>

@@ -6,6 +6,7 @@ import { useApp } from '../store'
 import { FlowStep, PageHead, Seg, SwitchLine } from '../ui'
 import ReviewerChoice from '../components/ReviewerChoice'
 import ProfileBar from '../components/ProfileBar'
+import Expectation from '../components/Expectation'
 
 export const MODES: { id: ScanMode; icon: React.ReactNode; title: string; text: string }[] = [
   { id: 'quick', icon: <Zap size={18} />, title: 'Quick', text: 'The main address: headers, TLS, the most dangerous exposed files and serious known problems. A minute or two.' },
@@ -138,7 +139,8 @@ export default function WebScan(): React.JSX.Element {
 
   return (
     <>
-      <PageHead title="Web scan" desc="Looks at a site the way a careful visitor would: what it reveals, what it leaves open, and which known problems it has. Every check only reads; nothing is attacked or changed." />
+      <PageHead title="Website or web app" desc="Looks at a site the way a careful visitor would: what it reveals, what it leaves open, and which known problems it has. Every check only reads; nothing is attacked or changed." />
+      <Expectation bring="A URL. Optional login, cookie or token." get="What visitors can see: headers, TLS, exposed files and known flaws. Real issues are repeated for proof and ordered by what to fix first." />
       <ProfileBar kind="web" current={profileOptions} onApply={applyProfile} />
       <div className="flow">
         <FlowStep n={1} title="Which site" state={valid ? 'done' : 'current'}>

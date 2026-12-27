@@ -10,6 +10,7 @@ import ReviewerChoice from '../components/ReviewerChoice'
 import ProfileBar from '../components/ProfileBar'
 import SkillPicker from '../components/SkillPicker'
 import DeepAudit from '../components/DeepAudit'
+import Expectation from '../components/Expectation'
 
 const DEPTHS: { id: ReviewDepth; icon: React.ReactNode; title: string; text: string }[] = [
   { id: 'quick', icon: <Zap size={18} />, title: 'Quick', text: 'Core Semgrep rules, keys in files, known flaws in packages. A few minutes.' },
@@ -94,6 +95,7 @@ export default function CodeReview(): React.JSX.Element {
   return (
     <>
       <PageHead title="Code review" desc="Every free scanner that fits your code, then an AI reviewer that checks their findings and looks for what scanners miss: broken access checks, logic flaws, unsafe flows across files." />
+      <Expectation bring="A folder, GitHub repo or Azure repo." get="Secrets, vulnerable packages and risky config — then an AI reviewer for what scanners miss, with file and line evidence." />
 
       <div className="mode-pick">
         <span className="hint grow">

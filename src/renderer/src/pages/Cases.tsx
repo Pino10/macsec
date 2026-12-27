@@ -6,6 +6,7 @@ import type { SessionInfo } from '@shared/types'
 import { useApp } from '../store'
 import { Counts, Empty, KindIcon, PageHead, ago, kindName } from '../ui'
 import { EngagementForm } from './Impact'
+import ResultsTabs from '../components/ResultsTabs'
 
 const CLASS_NAME: Record<ImpactClass, string> = { confidentiality: 'Confidentiality', integrity: 'Integrity', availability: 'Availability' }
 const PROFILE: Record<string, string> = { pentest: 'Pentest', bounty: 'Bug bounty', 'red-team': 'Red team', internal: 'Internal audit', lab: 'Lab' }
@@ -50,7 +51,7 @@ function CaseDetail({ e, runs, onBack }: { e: Engagement; runs: ImpactRun[]; onB
 
   return (
     <>
-      <button className="link" onClick={onBack} style={{ marginTop: 10 }}><ArrowLeft size={14} /> All cases</button>
+      <button className="link" onClick={onBack} style={{ marginTop: 10 }}><ArrowLeft size={14} /> All scopes</button>
       <PageHead title={e.client} desc={`${PROFILE[e.profile ?? 'pentest'] ?? 'Case'} · authority ${e.authorityRef} · given by ${e.authorizedBy}`}>
         <span className={`tag ${state === 'active' ? 'tag-ok' : ''}`}>{state === 'active' ? 'Active' : state === 'revoked' ? 'Revoked' : 'Expired'}</span>
         <button className="btn" onClick={() => setPage('impact')}>Open proof tools <ChevronRight size={13} /></button>
@@ -129,9 +130,10 @@ export default function Cases(): React.JSX.Element {
 
   return (
     <>
-      <PageHead title="Cases" desc="Authorized scopes: each case carries the authority, hosts, time window, request budget and allowed impact. Add a case before using Controlled proofs.">
-        <button className="btn btn-primary" onClick={() => setAdding(true)}><Plus size={14} /> New case</button>
+      <PageHead title="Scopes" desc="Authorized scopes: each case carries the authority, hosts, time window, request budget and allowed impact. Add a case before using Controlled proofs.">
+        <button className="btn btn-primary" onClick={() => setAdding(true)}><Plus size={14} /> New scope</button>
       </PageHead>
+      <ResultsTabs current="cases" />
 
       {adding && <div style={{ marginBottom: 18 }}><EngagementForm onSaved={(e) => { setCases((l) => [e, ...(l ?? [])]); setAdding(false); window.dispatchEvent(new Event('macsec:cases-changed')) }} /></div>}
 

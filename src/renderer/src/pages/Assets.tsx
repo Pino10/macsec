@@ -4,6 +4,7 @@ import type { AssetInfo, Chain } from '@shared/types'
 import { useApp } from '../store'
 import { Counts, Empty, PageHead, Sev, ago } from '../ui'
 import { postureWord } from '@shared/posture'
+import ResultsTabs from '../components/ResultsTabs'
 
 const KIND: Record<AssetInfo['kind'], string> = { site: 'Website', api: 'API', domain: 'Domain', app: 'Mobile app', project: 'Project', mac: 'This Mac', other: 'Other' }
 const KINDS: (AssetInfo['kind'] | 'all')[] = ['all', 'site', 'api', 'domain', 'project', 'app', 'mac']
@@ -103,6 +104,7 @@ export default function Assets(): React.JSX.Element {
           <RefreshCw size={14} /> Refresh
         </button>
       </PageHead>
+      <ResultsTabs current="assets" />
 
       <Legend />
 

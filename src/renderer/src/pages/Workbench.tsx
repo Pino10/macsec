@@ -9,6 +9,7 @@ import { Counts, KindIcon, PageHead, Sev, Spectrum, ago, kindName } from '../ui'
 import ThreatCore, { postureOf, postureScore } from '../components/ThreatCore'
 import Watch from '../components/Watch'
 import { openFindingInSession } from './Sessions'
+import ResultsTabs from '../components/ResultsTabs'
 
 const LAUNCH: { page: 'review' | 'web' | 'api' | 'audit'; icon: React.ReactNode; g: string; title: string; text: string }[] = [
   { page: 'review', icon: <FileSearch size={20} />, g: '#85e6c1', title: 'Review code', text: 'Every scanner that fits, then an AI reviewer that checks their work.' },
@@ -67,9 +68,10 @@ export default function Workbench(): React.JSX.Element {
 
   return (
     <>
-      <PageHead title="Workbench" desc="What needs attention now, what changed since the last check, and what has not been tested. Built from the newest finished check of each target.">
-        <button className="btn btn-primary" onClick={() => setPage('new')}>Start a check</button>
+      <PageHead title="What needs attention" desc="What changed since the last check, and what has not been tested. Built from the newest finished check of each target.">
+        <button className="btn btn-primary" onClick={() => setPage('new')}>Start a test</button>
       </PageHead>
+      <ResultsTabs current="overview" />
 
       <div className="chips" style={{ marginBottom: 14 }} aria-label="Quick start">
         <span className="hint" style={{ alignSelf: 'center' }}>Jump straight in:</span>
@@ -104,7 +106,7 @@ export default function Workbench(): React.JSX.Element {
                 await updateSettings({ welcomed: true })
                 void api.invoke('packs:answer', withPacks)
                 const r = await act('install-all', () => api.invoke('tools:install', ['uv', ...missing.map((t) => t.id)]))
-                if (r) notify({ kind: 'info', text: 'Scanners are installing in Tools. Start a check when they are ready.' })
+                if (r) notify({ kind: 'info', text: 'Scanners are installing in Tools. Start a test when they are ready.' })
               }}
             >
               <Download size={15} /> {busy.has('install-all') ? 'Installing…' : 'Install and get started'}
