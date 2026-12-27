@@ -34,6 +34,7 @@ function hostInScope(hosts: string[], host: string): boolean {
 }
 
 function inScope(s: SessionInfo, e: Engagement): boolean {
+  if (s.caseId === e.id) return true
   if (s.kind === 'code-review' || s.kind === 'mobile-scan') return false
   return hostInScope(e.hosts, hostOf(s.target))
 }
@@ -132,7 +133,7 @@ export default function Cases(): React.JSX.Element {
         <button className="btn btn-primary" onClick={() => setAdding(true)}><Plus size={14} /> New case</button>
       </PageHead>
 
-      {adding && <div style={{ marginBottom: 18 }}><EngagementForm onSaved={(e) => { setCases((l) => [e, ...(l ?? [])]); setAdding(false) }} /></div>}
+      {adding && <div style={{ marginBottom: 18 }}><EngagementForm onSaved={(e) => { setCases((l) => [e, ...(l ?? [])]); setAdding(false); window.dispatchEvent(new Event('macsec:cases-changed')) }} /></div>}
 
       {cases === null ? (
         <Empty title="Loading cases…">Reading the authorized scopes on this Mac.</Empty>

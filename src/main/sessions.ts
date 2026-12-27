@@ -15,6 +15,7 @@ import { randomBytes } from 'crypto'
 import { join, sep } from 'path'
 import type { Finding, SessionDetail, SessionInfo, SessionKind, ChecklistData } from '../shared/types'
 import { dirs } from './paths'
+import { getSettings } from './settings'
 import { countBySeverity } from './scanners/parse'
 import { forgetSession, indexFindings, indexSessionRow } from './indexdb'
 
@@ -36,7 +37,8 @@ export function sessionDir(id: string): string {
 export function createSession(kind: SessionKind, title: string, target: string): SessionInfo {
   const id = newSessionId(target)
   mkdirSync(join(sessionDir(id), 'raw'), { recursive: true, mode: 0o700 })
-  const info: SessionInfo = { id, kind, title, target, createdAt: new Date().toISOString(), status: 'running', counts: { critical: 0, high: 0, medium: 0, low: 0, info: 0 }, steps: [] }
+  const caseId = getSettings().activeCaseId
+  const info: SessionInfo = { id, kind, title, target, createdAt: new Date().toISOString(), status: 'running', counts: { critical: 0, high: 0, medium: 0, low: 0, info: 0 }, steps: [], ...(caseId ? { caseId } : {}) }
   saveSession(info)
   return info
 }

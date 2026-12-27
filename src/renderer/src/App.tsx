@@ -8,6 +8,7 @@ import Rail, { PAGE_ORDER } from './components/Rail'
 import ThisMac from './pages/ThisMac'
 import NewTest from './pages/NewTest'
 import CommandPalette from './components/CommandPalette'
+import CaseSelector from './components/CaseSelector'
 import JobsBar from './components/JobsBar'
 import { overall } from './components/LiveRun'
 import Workbench from './pages/Workbench'
@@ -67,6 +68,7 @@ function EngineBar(): React.JSX.Element {
         )}
       </button>
       <span style={{ flex: 1 }} />
+      <CaseSelector />
       <button className="btn btn-primary" onClick={() => setPage('new')}>
         <Plus size={15} /> Start a check
       </button>

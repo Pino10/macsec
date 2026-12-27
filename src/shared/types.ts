@@ -357,6 +357,8 @@ export interface SessionInfo {
   codeKept?: boolean
   /** For audits: the sessions it ran. */
   children?: string[]
+  /** The authorized case this run is filed under, when one was active when it started. */
+  caseId?: string
   /** What the AI review is roughly expected to use, worked out when the review starts. */
   estimate?: { tokens: number; costUsd: number | null; minutes: number }
   /** The Claude Code session that did the review, to continue it. */
@@ -517,6 +519,8 @@ export interface AppSettings {
   /** The newest skill pack version already announced, so each update is announced once. */
   packsNotified?: Record<string, string>
   /** Optional container runtime used by the plugin runner. */
+  /** The authorized case new checks are filed under, when one is chosen. */
+  activeCaseId?: string
   /** The person's own MobSF folder (checked before use). */
   mobsf?: { path?: string }
   container?: { dockerPath?: string; dockerHost?: string; home?: string; colimaHome?: string; limaHome?: string; managedDir?: string }
