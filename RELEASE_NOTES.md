@@ -1,3 +1,14 @@
+## 1.51.0: FIELD TERMINAL
+
+The whole app has one new visual language: quieter, darker, more deliberate, built to feel like a private security terminal rather than a control panel.
+
+- **A new room.** Obsidian and smoke replace the blue-purple glow. Oxidised jade is the single signal colour. A faint grain, scanlines and grid sit behind the glass; the inspector readouts stay monospaced.
+- **Type with a point of view.** Space Grotesk for headings and numbers, IBM Plex Sans for prose, IBM Plex Mono for classification labels and metadata. Rails, field labels and section headers now use the same small, widely tracked labels.
+- **Buttons that feel intentional.** Bone primary buttons with a crisp inner highlight; dark hairline secondary buttons; a proper hover, pressed, disabled, and focus-visible state for each. Danger stays red without shouting.
+- **Calmer cards.** Lighter weight glass, fine borders, one inset highlight, less glow and more air. Choice cards, flow steps, inputs, tabs, segmented controls, chips, tags, switches and notices all share the same vocabulary.
+- **Every page through the same lens.** The Workbench, cases, findings, coverage, mobile hub and lab inherit the redesign; so do scanners, sessions, assets, settings, logs and tools. Scanner and AI behaviour is untouched.
+- **Two bugs fixed while restyling.** The new Mobile tab bar had no MacSec CSS at all (`seg-tabs`), so it rendered as bare buttons. Coverage's sticky column used an undefined `--glass-solid`, leaving it transparent. Both are fixed.
+- **Contrast raised** for secondary and muted text, with consistent focus rings across buttons, chips, choices, rail items and tabs.
 ## 1.50.3: the short path to start a check
 
 - **Authorization is where the target is.** On Web scan, the ownership/permission checkbox moved from step 5 to step 1. It is no longer buried under five screens of options.
